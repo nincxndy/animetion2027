@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2027 - Dynamic Camera Fireworks</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #020205;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Premium Glassmorphic Neon UI */
+        .neon-button {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 0, 128, 0.25));
+            border: 2px solid rgba(255, 215, 0, 0.8);
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.4), inset 0 0 15px rgba(255, 215, 0, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(12px);
+        }
+
+        .neon-button:hover {
+            transform: translateY(-3px) scale(1.06);
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.4), rgba(255, 0, 128, 0.5));
+            box-shadow: 0 0 35px rgba(255, 215, 0, 0.9), inset 0 0 25px rgba(255, 215, 0, 0.4);
+            border-color: #ffffff;
+        }
+
+        .neon-button:active {
+            transform: translateY(1px) scale(0.96);
+        }
+
+        .fade-in-ui {
+            animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-black text-white relative flex items-center justify-center min-h-screen">
+
+    <!-- Main Canvas for Fireworks & Camera Tracking -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- UI Overlay for Replay Control -->
+    <div id="uiOverlay" class="absolute bottom-10 z-10 flex flex-col items-center justify-center opacity-0 pointer-events-none">
+        <button id="replayBtn" class="neon-button pointer-events-auto px-9 py-4 rounded-full text-lg md:text-xl font-bold tracking-widest text-yellow-300 flex items-center gap-3 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>ยิงพลุอีกครั้ง (Replay)</span>
+        </button>
+    </div>
+
+    <!-- Animation & Physics Logic -->
+    <script>
+        window.onload = function() {
+            const canvas = document.getElementById('fireworksCanvas');
+            const ctx = canvas.getContext('2d');
+            const uiOverlay = document.getElementById('uiOverlay');
+            const replayBtn = document.getElementById('replayBtn');
+
+            // Responsive Screen Dimensions
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                initStars();
+            });
+
+            // Rich Firework Color Palettes
+            const colorPalettes = [
+                ['#FFD700', '#FF1493', '#00FFFF', '#FF4500', '#FFFFFF', '#00FF7F'], // Multi Spectrum
+                ['#FF007F', '#FF69B4', '#FF1493', '#FFE4E1', '#FFFFFF', '#FFD700'], // Rose Gold Neon
+                ['#00FFFF', '#00BFFF', '#1E90FF', '#7B68EE', '#FFFFFF', '#E0FFFF'], // Cyan Electric
+                ['#FFD700', '#FFA500', '#FF8C00', '#FF4500', '#FFF8DC', '#FFFFFF']  // Solar Gold
+            ];
+
+            // Scene Animation States:
+            // 'LAUNCHING' -> 'ZOOMING_OUT_BEFORE_EXPLODE' -> 'EXPLODING_AND_TEXT'
+            let state = 'LAUNCHING';
+
+            // Smooth Dynamic Camera
+            let camera = {
+                x: width / 2,
+                y: height / 2,
+                zoom: 1.0,
+                targetX: width / 2,
+                targetY: height / 2,
+                targetZoom: 1.0,
+                easeX: 0.05,
+                easeY: 0.05,
+                easeZoom: 0.03
+            };
+
+            // Stars Background
+            let stars = [];
+            function initStars() {
+                stars = [];
+                const count = Math.floor((width * height) / 2500);
+                for (let i = 0; i < count; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: Math.random() * 1.5,
+                        alpha: Math.random(),
+                        speed: 0.005 + Math.random() * 0.01
+                    });
+                }
+            }
+
+            // High Detail Slow Rocket
+            class SlowRocket {
+                constructor(startX, startY, targetX, targetY) {
+                    this.x = startX;
+                    this.y = startY;
+                    this.startX = startX;
+                    this.startY = startY;
+                    this.targetX = targetX;
+                    this.targetY = targetY;
+                    
+                    this.speed = 1.2;
+                    this.acceleration = 1.016;
+                    this.angle = Math.atan2(targetY - startY, targetX - startX);
+                    
+                    this.trail = [];
+                    this.maxTrail = 28;
+                    this.sparks = [];
+                    this.exploded = false;
+                }
+
+                update() {
+                    this.trail.push({ x: this.x, y: this.y, alpha: 1 });
+                    if (this.trail.length > this.maxTrail) {
+                        this.trail.shift();
+                    }
+
+                    for (let t of this.trail) {
+                        t.alpha -= 0.028;
+                    }
+
+                    if (Math.random() < 0.8) {
+                        this.sparks.push({
+                            x: this.x + (Math.random() - 0.5) * 6,
+                            y: this.y + (Math.random() - 0.5) * 6,
+                            vx: (Math.random() - 0.5) * 1.8,
+                            vy: Math.random() * 2.5 + 1,
+                            alpha: 1,
+                            decay: Math.random() * 0.04 + 0.02,
+                            color: Math.random() < 0.5 ? '#FFD700' : '#FF4500'
+                        });
+                    }
+
+                    for (let i = this.sparks.length - 1; i >= 0; i--) {
+                        let s = this.sparks[i];
+                        s.x += s.vx;
+                        s.y += s.vy;
+                        s.alpha -= s.decay;
+                        if (s.alpha <= 0) this.sparks.splice(i, 1);
+                    }
+
+                    this.speed *= this.acceleration;
+                    this.x += Math.cos(this.angle) * this.speed;
+                    this.y += Math.sin(this.angle) * this.speed;
+
+                    const distRemaining = Math.hypot(this.targetX - this.x, this.targetY - this.y);
+                    if (distRemaining < 15 || this.y <= this.targetY) {
+                        this.x = this.targetX;
+                        this.y = this.targetY;
+                        this.exploded = true;
+                    }
+                }
+
+                draw() {
+                    ctx.save();
+                    
+                    for (let s of this.sparks) {
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, Math.random() * 1.5 + 0.5, 0, Math.PI * 2);
+                        ctx.fillStyle = s.color;
+                        ctx.globalAlpha = Math.max(0, s.alpha);
+                        ctx.shadowBlur = 8;
+                        ctx.shadowColor = s.color;
+                        ctx.fill();
+                    }
+
+                    if (this.trail.length > 1) {
+                        for (let i = 1; i < this.trail.length; i++) {
+                            let p1 = this.trail[i - 1];
+                            let p2 = this.trail[i];
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(255, 200, 100, ${Math.max(0, p2.alpha)})`;
+                            ctx.lineWidth = (i / this.trail.length) * 4.5 + 1;
+                            ctx.shadowBlur = 12;
+                            ctx.shadowColor = '#FFA500';
+                            ctx.stroke();
+                        }
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.shadowBlur = 25;
+                    ctx.shadowColor = '#FFD700';
+                    ctx.fill();
+
+                    ctx.restore();
+                }
+            }
+
+            // Explosion Particle Physics
+            class ExplosionParticle {
+                constructor(x, y, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.color = color;
+                    
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 15 + 2;
+                    
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    
+                    this.friction = 0.95;
+                    this.gravity = 0.1;
+                    
+                    this.alpha = 1;
+                    this.decay = Math.random() * 0.009 + 0.006;
+                    this.size = Math.random() * 3.5 + 1.5;
+                    
+                    this.trail = [];
+                    this.maxTrail = 6;
+                }
+
+                update() {
+                    this.trail.push({ x: this.x, y: this.y });
+                    if (this.trail.length > this.maxTrail) {
+                        this.trail.shift();
+                    }
+
+                    this.vx *= this.friction;
+                    this.vy *= this.friction;
+                    this.vy += this.gravity;
+
+                    this.x += this.vx;
+                    this.y += this.vy;
+
+                    this.alpha -= this.decay;
+                }
+
+                draw() {
+                    ctx.save();
+                    if (this.trail.length > 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                        for (let i = 1; i < this.trail.length; i++) {
+                            ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                        }
+                        ctx.strokeStyle = this.color;
+                        ctx.globalAlpha = Math.max(0, this.alpha * 0.4);
+                        ctx.lineWidth = this.size * 0.7;
+                        ctx.stroke();
+                    }
+
+                    ctx.globalAlpha = Math.max(0, this.alpha);
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = this.color;
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // Text Particle Overlay
+            class TextParticle {
+                constructor(x, y, color) {
+                    this.targetX = x;
+                    this.targetY = y;
+                    
+                    this.x = x + (Math.random() - 0.5) * 400;
+                    this.y = y + (Math.random() - 0.5) * 400;
+                    
+                    this.color = color;
+                    this.size = Math.random() * 2.2 + 1.2;
+                    this.alpha = 0;
+                    this.maxAlpha = Math.random() * 0.85 + 0.15;
+                    
+                    this.ease = Math.random() * 0.06 + 0.04;
+                    this.angle = Math.random() * Math.PI * 2;
+                    this.floatSpeed = 0.02 + Math.random() * 0.02;
+                }
+
+                update() {
+                    this.x += (this.targetX - this.x) * this.ease;
+                    this.y += (this.targetY - this.y) * this.ease;
+                    
+                    if (this.alpha < this.maxAlpha) {
+                        this.alpha += 0.04;
+                    }
+
+                    this.angle += this.floatSpeed;
+                    this.x += Math.sin(this.angle) * 0.35;
+                    this.y += Math.cos(this.angle) * 0.35;
+                }
+
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = this.color;
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // Global Scene Objects
+            let rocket;
+            let particles = [];
+            let textParticles = [];
+            let apexTarget = { x: width / 2, y: height * 0.32 };
+
+            // Text Pop-in & Scale Animation State
+            let textPopProgress = 0;
+            let glowTimer = 0;
+
+            function create2027Particles() {
+                textParticles = [];
+                const offscreen = document.createElement('canvas');
+                offscreen.width = width;
+                offscreen.height = height;
+                const offCtx = offscreen.getContext('2d');
+
+                const fontSize = Math.min(width * 0.24, 210);
+                offCtx.font = `900 ${fontSize}px 'Orbitron', 'Kanit', sans-serif`;
+                offCtx.textAlign = 'center';
+                offCtx.textBaseline = 'middle';
+                offCtx.fillStyle = '#FFFFFF';
+                
+                const textX = width / 2;
+                const textY = height / 2 - 15;
+                offCtx.fillText('2027', textX, textY);
+
+                const imageData = offCtx.getImageData(0, 0, width, height);
+                const data = imageData.data;
+                const step = Math.max(3, Math.floor(fontSize / 38));
+
+                const colors = ['#FFD700', '#FF1493', '#00FFFF', '#00FF7F', '#FFFFFF', '#FFA500', '#FF4500'];
+
+                for (let y = 0; y < height; y += step) {
+                    for (let x = 0; x < width; x += step) {
+                        const alphaIndex = (y * width + x) * 4 + 3;
+                        if (data[alphaIndex] > 128) {
+                            const color = colors[Math.floor(Math.random() * colors.length)];
+                            textParticles.push(new TextParticle(x, y, color));
+                        }
+                    }
+                }
+            }
+
+            function startSequence() {
+                state = 'LAUNCHING';
+                particles = [];
+                textParticles = [];
+                textPopProgress = 0;
+                
+                uiOverlay.classList.add('opacity-0', 'pointer-events-none');
+                uiOverlay.classList.remove('fade-in-ui');
+
+                apexTarget = {
+                    x: width / 2,
+                    y: height * 0.32
+                };
+
+                rocket = new SlowRocket(width / 2, height + 30, apexTarget.x, apexTarget.y);
+
+                camera.x = width / 2;
+                camera.y = height;
+                camera.zoom = 1.0;
+                
+                camera.targetX = rocket.x;
+                camera.targetY = rocket.y;
+                camera.targetZoom = 1.8;
+            }
+
+            function drawStars() {
+                ctx.save();
+                for (let star of stars) {
+                    star.alpha += star.speed;
+                    if (star.alpha > 1 || star.alpha < 0.2) {
+                        star.speed = -star.speed;
+                    }
+                    ctx.fillStyle = `rgba(255, 255, 255, ${Math.abs(star.alpha)})`;
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // Neon Holographic Text with Pop-In & Scale Effect
+            function drawNeonText() {
+                if (textPopProgress < 1) {
+                    textPopProgress += 0.05; // Fast pop in effect right at explosion
+                }
+
+                glowTimer += 0.04;
+                const pulse = Math.sin(glowTimer) * 0.15 + 1;
+
+                // Scale pop elasticity
+                const scale = Math.min(1, Math.sin(textPopProgress * Math.PI * 0.5) * 1.08);
+                const alpha = Math.min(1, textPopProgress * 1.5);
+
+                ctx.save();
+                ctx.translate(width / 2, height / 2 - 15);
+                ctx.scale(scale, scale);
+                ctx.globalAlpha = alpha;
+
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                const fontSize = Math.min(width * 0.24, 210);
+                const subFontSize = Math.min(width * 0.045, 30);
+
+                // Subtitle: HAPPY NEW YEAR
+                ctx.font = `700 ${subFontSize}px 'Kanit', sans-serif`;
+                ctx.shadowBlur = 20 * pulse;
+                ctx.shadowColor = '#00FFFF';
+                ctx.fillStyle = '#E0FFFF';
+                ctx.fillText('สวัสดีปีใหม่ - HAPPY NEW YEAR', 0, -fontSize * 0.58);
+
+                // Main 2027 Neon Text
+                ctx.font = `900 ${fontSize}px 'Orbitron', 'Kanit', sans-serif`;
+                
+                // Holographic Gold/Pink Neon Outer Glow
+                ctx.shadowBlur = 40 * pulse;
+                ctx.shadowColor = '#FF007F';
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.9)';
+                ctx.lineWidth = 6;
+                ctx.strokeText('2027', 0, 0);
+
+                // Inner Bright Golden Core
+                ctx.shadowBlur = 22 * pulse;
+                ctx.shadowColor = '#FFD700';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText('2027', 0, 0);
+
+                ctx.restore();
+            }
+
+            function animate() {
+                ctx.save();
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.fillStyle = 'rgba(2, 2, 5, 0.22)';
+                ctx.fillRect(0, 0, width, height);
+                drawStars();
+                ctx.restore();
+
+                // Camera Easing
+                camera.x += (camera.targetX - camera.x) * camera.easeX;
+                camera.y += (camera.targetY - camera.y) * camera.easeY;
+                camera.zoom += (camera.targetZoom - camera.zoom) * camera.easeZoom;
+
+                ctx.save();
+                ctx.translate(width / 2, height / 2);
+                ctx.scale(camera.zoom, camera.zoom);
+                ctx.translate(-camera.x, -camera.y);
+
+                if (state === 'LAUNCHING') {
+                    rocket.update();
+                    rocket.draw();
+
+                    camera.targetX = rocket.x;
+                    camera.targetY = rocket.y;
+
+                    const progress = Math.min(1, (height - rocket.y) / (height - apexTarget.y));
+                    camera.targetZoom = 1.0 + progress * 1.2;
+
+                    if (progress > 0.88) {
+                        state = 'ZOOMING_OUT_BEFORE_EXPLODE';
+                        camera.targetX = width / 2;
+                        camera.targetY = height / 2;
+                        camera.targetZoom = 1.0; // Smooth Zoom Out to Full View
+                        camera.easeZoom = 0.05;
+                    }
+                }
+                else if (state === 'ZOOMING_OUT_BEFORE_EXPLODE') {
+                    rocket.update();
+                    rocket.draw();
+
+                    if (rocket.exploded) {
+                        state = 'EXPLODING_AND_TEXT';
+
+                        // Spawn Explosion Particles
+                        const palette = colorPalettes[Math.floor(Math.random() * colorPalettes.length)];
+                        for (let i = 0; i < 350; i++) {
+                            const color = palette[Math.floor(Math.random() * palette.length)];
+                            particles.push(new ExplosionParticle(apexTarget.x, apexTarget.y, color));
+                        }
+
+                        // IMPORTANT: Create text particles IMMEDIATELY upon explosion
+                        create2027Particles();
+
+                        // Fade in Replay Button shortly after explosion text
+                        setTimeout(() => {
+                            uiOverlay.classList.remove('opacity-0', 'pointer-events-none');
+                            uiOverlay.classList.add('fade-in-ui');
+                        }, 800);
+                    }
+                }
+                else if (state === 'EXPLODING_AND_TEXT') {
+                    // Render Particles explosion simultaneously with text
+                    for (let i = particles.length - 1; i >= 0; i--) {
+                        particles[i].update();
+                        particles[i].draw();
+                        if (particles[i].alpha <= 0) {
+                            particles.splice(i, 1);
+                        }
+                    }
+
+                    // Render Text Particle Sparkles
+                    for (let p of textParticles) {
+                        p.update();
+                        p.draw();
+                    }
+
+                    // Render Main Neon Holographic Text Immediately
+                    drawNeonText();
+                }
+
+                ctx.restore();
+
+                requestAnimationFrame(animate);
+            }
+
+            initStars();
+            startSequence();
+            animate();
+
+            replayBtn.addEventListener('click', () => {
+                startSequence();
+            });
+        };
+    </script>
+</body>
+</html>
