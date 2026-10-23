@@ -1,889 +1,502 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2027 Cyber & Cosmic Transitions - 20 Unique Modes</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Fira+Code:wght@700&family=Kanit:ital,wght@0,400;0,700;0,900;1,900&family=Orbitron:wght@600;800;900&family=Press+Start+2P&family=Share+Tech+Mono&family=Syncopate:wght@700;800&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 to 2027 Triple Cyber Cannon Explosion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
 
-    <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-        }
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #03010a;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #fff;
+    }
 
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #030108;
-            font-family: 'Kanit', sans-serif;
-            color: #ffffff;
-        }
+    #canvas-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
 
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 1;
-        }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
 
-        /* Glassmorphism Control Panel */
-        .glass-panel {
-            background: rgba(12, 4, 24, 0.88);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 0, 127, 0.25);
-            box-shadow: 0 12px 45px 0 rgba(0, 0, 0, 0.9), 0 0 30px rgba(168, 85, 247, 0.15);
-        }
+    /* UI Replay Button */
+    #replay-btn {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: linear-gradient(135deg, rgba(255, 0, 127, 0.4), rgba(168, 85, 247, 0.4));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 0, 127, 0.5);
+      color: #fff;
+      padding: 12px 32px;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(255, 0, 127, 0.4);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity: 0;
+      pointer-events: none;
+    }
 
-        .glass-btn {
-            background: rgba(255, 0, 127, 0.08);
-            border: 1px solid rgba(255, 0, 127, 0.25);
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            color: #ffb3de;
-        }
+    #replay-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
 
-        .glass-btn:hover {
-            background: rgba(255, 0, 127, 0.25);
-            border-color: #ff007f;
-            box-shadow: 0 0 20px rgba(255, 0, 127, 0.5), 0 0 10px rgba(168, 85, 247, 0.4);
-            transform: translateY(-1px);
-            color: #ffffff;
-        }
-
-        .glass-btn.active {
-            background: linear-gradient(135deg, rgba(255, 0, 127, 0.45), rgba(168, 85, 247, 0.45));
-            border-color: #ff3399;
-            box-shadow: 0 0 25px rgba(255, 0, 127, 0.7), 0 0 15px rgba(168, 85, 247, 0.6);
-            color: #ffffff;
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 5px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(10, 3, 20, 0.5);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 0, 127, 0.5);
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 0, 127, 0.9);
-        }
-
-        .glow-title {
-            font-family: 'Orbitron', sans-serif;
-            text-shadow: 0 0 12px rgba(255, 0, 127, 0.9), 0 0 25px rgba(168, 85, 247, 0.6);
-        }
-
-        .sidebar-transition {
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        input[type=range]::-webkit-slider-thumb {
-            background: #ff007f;
-            box-shadow: 0 0 10px #ff007f;
-        }
-    </style>
+    #replay-btn:hover {
+      background: linear-gradient(135deg, #ff007f, #a855f7);
+      box-shadow: 0 0 35px rgba(255, 0, 127, 0.8);
+      transform: translateX(-50%) scale(1.05);
+    }
+  </style>
 </head>
-<body class="relative flex min-h-screen overflow-hidden bg-[#030108] select-none">
+<body>
 
-    <!-- Main Rendering Canvas -->
+  <div id="canvas-container">
     <canvas id="mainCanvas"></canvas>
+  </div>
 
-    <!-- Header Control Bar -->
-    <header class="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 md:px-8 pointer-events-none">
-        <div class="flex items-center space-x-3 pointer-events-auto bg-[#070210]/85 px-4 py-2 rounded-full border border-pink-500/30 backdrop-blur-md shadow-[0_0_20px_rgba(255,0,127,0.2)]">
-            <button id="toggleSidebarBtn" class="text-pink-400 hover:text-white transition p-2 rounded-lg">
-                <i class="fa-solid fa-bars text-xl"></i>
-            </button>
-            <div>
-                <h1 class="glow-title text-sm md:text-lg font-black tracking-widest text-pink-300 flex items-center gap-2">
-                    <span>2027 CYBER TRANSITIONS</span>
-                    <span class="text-[10px] font-mono bg-pink-950/80 text-pink-300 px-2 py-0.5 rounded border border-pink-500/40">20 MODES</span>
-                </h1>
-                <p id="currentModeLabel" class="text-xs text-purple-300/80 font-mono">Mode 1/20: Neon Pulse & Glitch Shatter</p>
-            </div>
-        </div>
+  <button id="replay-btn">▶ REPLAY TRIPLE CANNON</button>
 
-        <!-- Right Quick Controls -->
-        <div class="flex items-center space-x-2 md:space-x-3 pointer-events-auto">
-            <button id="soundToggleBtn" class="glass-btn px-3 py-2 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-semibold flex items-center gap-2">
-                <i class="fa-solid fa-volume-xmark text-pink-400"></i>
-                <span class="hidden md:inline">AUDIO SFX</span>
-            </button>
+  <script>
+    const FONT_FAMILY = "'Inter', system-ui, sans-serif";
 
-            <button id="autoPlayToggleBtn" class="glass-btn px-3 py-2 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-semibold flex items-center gap-2 text-purple-300">
-                <i class="fa-solid fa-play text-xs"></i>
-                <span class="hidden md:inline">AUTOPLAY: OFF</span>
-            </button>
-
-            <button id="replayCurrentBtn" class="glass-btn px-4 py-2 rounded-full text-xs md:text-sm font-bold text-pink-300 flex items-center gap-2 bg-pink-500/10 border-pink-500/40 hover:border-pink-300">
-                <i class="fa-solid fa-rotate-right"></i>
-                <span>REPLAY</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- Side Menu Drawer -->
-    <aside id="sidebar" class="sidebar-transition fixed top-0 left-0 bottom-0 z-20 w-80 md:w-96 glass-panel flex flex-col -translate-x-full">
-        <div class="p-5 border-b border-pink-500/20 flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-                <i class="fa-solid fa-wand-magic-sparkles text-pink-400 text-lg"></i>
-                <h2 class="font-bold text-lg text-white tracking-wider">2027 CYBER STYLES</h2>
-            </div>
-            <button id="closeSidebarBtn" class="text-purple-300 hover:text-white p-2 text-lg">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <!-- Mode Items List -->
-        <div class="flex-1 overflow-y-auto p-4 space-y-2" id="modeListContainer"></div>
-
-        <!-- Speed & Footer Controls -->
-        <div class="p-4 border-t border-pink-500/20 space-y-3 bg-[#030108]/90">
-            <div class="flex items-center justify-between text-xs text-purple-200 font-mono">
-                <span>ANIMATION SPEED</span>
-                <span id="speedValueText" class="text-pink-400 font-bold">1.0x</span>
-            </div>
-            <input type="range" id="speedSlider" min="0.5" max="2.5" step="0.1" value="1.0" class="w-full accent-pink-500 bg-purple-950 h-1.5 rounded-lg appearance-none cursor-cursor">
-        </div>
-    </aside>
-
-    <script>
-        // --- 20 UNIQUE NO-LASER MODES ---
-        const MODE_DEFINITIONS = [
-            { id: 0, title: "1. Cyberpunk Glitch Shatter", icon: "fa-bolt", desc: "RGB displacement channel glitching & assembling text.", color: "#ff007f" },
-            { id: 1, title: "2. Dark Magic Portal Vortex", icon: "fa-circle-notch", desc: "Gravitational portal swirl pulling violet stardust into typography.", color: "#a855f7" },
-            { id: 2, title: "3. Spectral Prism Wave", icon: "fa-cubes-stacked", desc: "Rainbow spectrum wave flowing through frosted optical crystals.", color: "#6366f1" },
-            { id: 3, title: "4. Neon Nebula Supernova Blast", icon: "fa-shuttle-space", desc: "Cosmic gas compression exploding into radiant glowing stardust.", color: "#c084fc" },
-            { id: 4, title: "5. Quantum Bubble Pop", icon: "fa-circle-dot", desc: "Surging energy bubbles merging and popping into glowing numbers.", color: "#ff2a8d" },
-            { id: 5, title: "6. Obsidian Crystal Assembly", icon: "fa-gem", desc: "3D glass crystal shards magnetic snap alignment.", color: "#d8b4fe" },
-            { id: 6, title: "7. Binary Code Cascade", icon: "fa-code", desc: "Digital matrix rain code streams locking into ASCII text.", color: "#ff00a0" },
-            { id: 7, title: "8. Synthwave Sunset Horizon", icon: "fa-car", desc: "80s perspective synth grid horizon with glowing neon text.", color: "#ff33aa" },
-            { id: 8, title: "9. Subatomic Accelerator Collision", icon: "fa-atom", desc: "High-energy particle accelerator colliding into shockwave text.", color: "#e879f9" },
-            { id: 9, title: "10. Bioluminescent Swarm", icon: "fa-fish", desc: "Glowing deep-sea plankton flocking smoothly into typography.", color: "#f472b6" },
-            { id: 10, title: "11. Tesla Plasma & Electrical Arc", icon: "fa-bolt-lightning", desc: "High-voltage purple electric arcs striking glowing numbers.", color: "#c084fc" },
-            { id: 11, title: "12. Kinetic Stretch Typography", icon: "fa-text-height", desc: "Spring-physics elastic stretched numbers snapping into place.", color: "#ff007f" },
-            { id: 12, title: "13. Golden Stardust Constellation", icon: "fa-star", desc: "Celestial stars linking with energy lines into 2027.", color: "#f43f5e" },
-            { id: 13, title: "14. Tokamak Fusion Overload", icon: "fa-radiation", desc: "Plasma core charging up and detonating into energy text.", color: "#d946ef" },
-            { id: 14, title: "15. Liquid Mercury Chrome Fusion", icon: "fa-droplet", desc: "Bio-chrome liquid metallic drops merging together.", color: "#f472b6" },
-            { id: 15, title: "16. Clockwork Mechanical Gears", icon: "fa-gear", desc: "Precision gears turning and aligning to reveal typography.", color: "#a855f7" },
-            { id: 16, title: "17. Warp Drive Jump Tunnel", icon: "fa-rocket", desc: "Hyperdrive light streaking into a lightspeed explosion.", color: "#ff00a0" },
-            { id: 17, title: "18. Cyber Waveform Equalizer", icon: "fa-waveform", desc: "Neon equalizer audio frequency bars forming text outline.", color: "#ff66cc" },
-            { id: 18, title: "19. Cosmic Arcana Rune Circle", icon: "fa-wand-magic", desc: "Glowing alchemy runes spinning and igniting into numerals.", color: "#c084fc" },
-            { id: 19, title: "20. Firework Launch & Camera Zoom", icon: "fa-fireworks", desc: "Tracking rocket camera zoom-out bursting into fireworks.", color: "#ff007f" }
-        ];
-
-        // --- WEB AUDIO SYNTHESIZER ---
-        class SoundFX {
-            constructor() { this.ctx = null; this.enabled = false; }
-            init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
-            playTone(freq, duration, type='sine', gainVal=0.1) {
-                if (!this.enabled || !this.ctx) return;
-                try {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = type;
-                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-                    gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
-                    osc.connect(gain); gain.connect(this.ctx.destination);
-                    osc.start(); osc.stop(this.ctx.currentTime + duration);
-                } catch(e){}
-            }
-            playExplosion() {
-                if (!this.enabled || !this.ctx) return;
-                try {
-                    const bufferSize = this.ctx.sampleRate * 0.4;
-                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                    const data = buffer.getChannelData(0);
-                    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-                    const noise = this.ctx.createBufferSource();
-                    noise.buffer = buffer;
-                    const filter = this.ctx.createBiquadFilter();
-                    filter.type = 'lowpass';
-                    filter.frequency.setValueAtTime(800, this.ctx.currentTime);
-                    filter.frequency.exponentialRampToValueAtTime(30, this.ctx.currentTime + 0.4);
-                    const gain = this.ctx.createGain();
-                    gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.4);
-                    noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
-                    noise.start();
-                } catch(e){}
-            }
+    // --- AUDIO ENGINE ---
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
         }
-        const audio = new SoundFX();
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playTripleShot() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        
+        // 3 Laser shots in rapid succession
+        for(let i = 0; i < 3; i++) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(700 - i*80, now + i*0.05);
+          osc.frequency.exponentialRampToValueAtTime(120, now + 0.35 + i*0.05);
+          gain.gain.setValueAtTime(0.18, now + i*0.05);
+          gain.gain.linearRampToValueAtTime(0.001, now + 0.35 + i*0.05);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i*0.05);
+          osc.stop(now + 0.35 + i*0.05);
+        }
+      }
+      playCannonExplosion() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
 
-        // --- CANVAS & APPLICATION STATE ---
-        const canvas = document.getElementById('mainCanvas');
-        const ctx = canvas.getContext('2d');
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
+        // Massive Heavy Sub Bass Impact
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(20, now + 1.8);
+        gain.gain.setValueAtTime(0.8, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.8);
 
-        let currentMode = 0;
-        let animProgress = 0;
-        let animSpeed = 1.0;
-        let isAutoPlay = false;
-        let autoPlayTimer = null;
-        let animationFrameId = null;
+        // Treble Chime
+        const chime = this.ctx.createOscillator();
+        const chimeGain = this.ctx.createGain();
+        chime.type = 'sine';
+        chime.frequency.setValueAtTime(600, now);
+        chime.frequency.exponentialRampToValueAtTime(1400, now + 0.8);
+        chimeGain.gain.setValueAtTime(0.25, now);
+        chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        chime.connect(chimeGain);
+        chimeGain.connect(this.ctx.destination);
+        chime.start(now);
+        chime.stop(now + 0.8);
+      }
+    }
 
-        let particles = [];
-        let state = {};
+    const audioEngine = new AudioEngine();
 
-        window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            initMode(currentMode);
+    // --- CANVAS & STATE ---
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    let animFrameId = null;
+    let stars = [];
+    let particles = [];
+    let cannonballs = [];
+    let progress = 0;
+    let lastTime = performance.now();
+    let hasShotSound = false;
+    let hasExplodedSound = false;
+
+    // --- WHITE STARFIELD ---
+    function createWhiteStarfield() {
+      stars = [];
+      const numStars = Math.floor((width * height) / 1400);
+      for (let i = 0; i < numStars; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          z: Math.random() * 3 + 0.5,
+          radius: Math.random() * 1.4 + 0.3,
+          alpha: Math.random(),
+          twinkleSpeed: 0.008 + Math.random() * 0.025
         });
+      }
+    }
 
-        // --- SAMPLER FOR TEXT DOT MATRIX ---
-        function sampleTextParticles(primaryText, font, step = 6, secondaryText = "HAPPY NEW YEAR") {
-            const off = document.createElement('canvas');
-            off.width = width; off.height = height;
-            const octx = off.getContext('2d');
-            
-            // Primary 2027
-            octx.font = font;
-            octx.textAlign = 'center';
-            octx.textBaseline = 'middle';
-            octx.fillStyle = '#ffffff';
-            octx.fillText(primaryText, width / 2, height / 2 - 30);
-            
-            // Subtitle HAPPY NEW YEAR
-            const subSize = Math.max(16, Math.min(width * 0.04, 32));
-            octx.font = `700 ${subSize}px 'Orbitron', sans-serif`;
-            octx.fillText(secondaryText, width / 2, height / 2 + (Math.min(width * 0.22, 220) * 0.45));
+    function drawWhiteStarfield() {
+      const bgGlow = ctx.createRadialGradient(width/2, height/2, 10, width/2, height/2, Math.max(width, height)*0.85);
+      bgGlow.addColorStop(0, '#120324');
+      bgGlow.addColorStop(0.5, '#070112');
+      bgGlow.addColorStop(1, '#020005');
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, width, height);
 
-            const img = octx.getImageData(0, 0, width, height).data;
-            const pts = [];
-            for (let y = 0; y < height; y += step) {
-                for (let x = 0; x < width; x += step) {
-                    if (img[(y * width + x) * 4 + 3] > 128) pts.push({ x, y });
-                }
-            }
-            return pts;
+      ctx.save();
+      for (let s of stars) {
+        s.alpha += s.twinkleSpeed;
+        if (s.alpha > 1 || s.alpha < 0.2) s.twinkleSpeed = -s.twinkleSpeed;
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius * s.z, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = Math.max(0, Math.min(1, s.alpha));
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // --- TEXT SAMPLING ---
+    function sampleTextPoints(text, fontSize) {
+      const offCanvas = document.createElement('canvas');
+      const offCtx = offCanvas.getContext('2d');
+      offCanvas.width = width;
+      offCanvas.height = height;
+
+      offCtx.fillStyle = '#fff';
+      offCtx.font = `900 ${fontSize}px ${FONT_FAMILY}`;
+      offCtx.textAlign = 'center';
+      offCtx.textBaseline = 'middle';
+      offCtx.fillText(text, width / 2, height / 2 - 20);
+
+      const imageData = offCtx.getImageData(0, 0, width, height).data;
+      const points = [];
+      const step = Math.max(3, Math.floor(width / 400));
+
+      for (let y = 0; y < height; y += step) {
+        for (let x = 0; x < width; x += step) {
+          if (imageData[(y * width + x) * 4 + 3] > 128) {
+            points.push({ x, y });
+          }
         }
+      }
+      return points;
+    }
 
-        // --- CRITICAL HARD RESET FUNCTION ---
-        function hardResetCanvas() {
-            if (animationFrameId) {
-                cancelAnimationFrame(animationFrameId);
-                animationFrameId = null;
-            }
-            // Wipe canvas completely
-            ctx.save();
-            ctx.setTransform(1, 0, 0, 1, 0, 0);
-            ctx.fillStyle = '#030108';
-            ctx.fillRect(0, 0, width, height);
-            ctx.restore();
+    let target2026 = [];
+    let target2027 = [];
 
-            // Reset state containers
-            particles = [];
-            state = {};
-            animProgress = 0;
-        }
+    function buildTextTargets() {
+      const mainFontSize = Math.min(width * 0.22, 190);
+      target2026 = sampleTextPoints('2026', mainFontSize);
+      target2027 = sampleTextPoints('2027', mainFontSize);
+    }
 
-        function initMode(idx) {
-            hardResetCanvas();
+    // --- DRAW HIGH-TECH CANNONS ---
+    function drawCyberCannons() {
+      const cannonPositions = [
+        { x: width * 0.15, y: height + 10, angle: -Math.PI / 3.5 }, // Left Cannon
+        { x: width * 0.5,  y: height + 10, angle: -Math.PI / 2 },   // Center Cannon
+        { x: width * 0.85, y: height + 10, angle: -Math.PI / 1.4 }  // Right Cannon
+      ];
 
-            currentMode = idx;
-            document.getElementById('currentModeLabel').innerText = `Mode ${idx + 1}/20: ${MODE_DEFINITIONS[idx].title}`;
-            updateModeUI();
-            audio.playTone(320 + idx * 25, 0.25, 'sine', 0.08);
+      for (let pos of cannonPositions) {
+        ctx.save();
+        ctx.translate(pos.x, pos.y);
 
-            const fontSize = Math.min(width * 0.22, 220);
+        // Glow
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = '#ff007f';
 
-            switch(idx) {
-                case 0: // Glitch Shatter
-                    state.glitchTicks = 0;
-                    break;
-                case 1: // Violet Portal Vortex
-                    const pts1 = sampleTextParticles('2027', `900 ${fontSize}px 'Orbitron', sans-serif`, 6);
-                    particles = pts1.map(p => {
-                        const ang = Math.random() * Math.PI * 2;
-                        const dist = Math.random() * width * 0.7 + 100;
-                        return {
-                            tx: p.x, ty: p.y,
-                            x: width/2 + Math.cos(ang)*dist,
-                            y: height/2 + Math.sin(ang)*dist,
-                            size: Math.random()*3 + 1.5,
-                            color: Math.random() > 0.5 ? '#ff007f' : '#a855f7'
-                        };
-                    });
-                    break;
-                case 2: // Spectral Prism Wave
-                    state.wavePhase = 0;
-                    break;
-                case 3: // Dark Nebula Supernova
-                    const pts3 = sampleTextParticles('2027', `900 ${fontSize}px 'Syncopate', sans-serif`, 5);
-                    particles = pts3.map(p => ({
-                        tx: p.x, ty: p.y,
-                        x: width/2 + (Math.random()-0.5)*30,
-                        y: height/2 + (Math.random()-0.5)*30,
-                        vx: (Math.random()-0.5)*12, vy: (Math.random()-0.5)*12,
-                        color: `hsl(${280 + Math.random()*60}, 100%, 70%)`
-                    }));
-                    break;
-                case 4: // Quantum Bubble Pop
-                    const pts4 = sampleTextParticles('2027', `900 ${fontSize}px 'Kanit', sans-serif`, 7);
-                    particles = pts4.map(p => ({
-                        tx: p.x, ty: p.y,
-                        x: p.x + (Math.random()-0.5)*150,
-                        y: p.y + (Math.random()-0.5)*150,
-                        r: Math.random()*12 + 4,
-                        maxR: Math.random()*6 + 2,
-                        popped: false
-                    }));
-                    break;
-                case 5: // Crystal Poly Assembly
-                    const pts5 = sampleTextParticles('2027', `900 ${fontSize}px 'Orbitron', sans-serif`, 7);
-                    particles = pts5.map(p => ({
-                        tx: p.x, ty: p.y,
-                        x: width/2 + (Math.random()-0.5)*width*1.2,
-                        y: height/2 + (Math.random()-0.5)*height*1.2,
-                        rot: Math.random()*Math.PI*2,
-                        size: Math.random()*7 + 3
-                    }));
-                    break;
-                case 6: // Matrix Cascade
-                    state.cols = Math.floor(width / 18);
-                    state.drops = new Array(state.cols).fill(0).map(() => Math.random() * -40);
-                    break;
-                case 7: // Synthwave Horizon
-                    state.gridOffset = 0;
-                    break;
-                case 8: // Subatomic Accelerator
-                    state.ringRadius = Math.min(width, height) * 0.4;
-                    break;
-                case 9: // Bioluminescent Swarm
-                    const pts9 = sampleTextParticles('2027', `900 ${fontSize}px 'Kanit', sans-serif`, 6);
-                    particles = pts9.map(p => ({
-                        tx: p.x, ty: p.y,
-                        x: Math.random() * width,
-                        y: Math.random() * height,
-                        vx: 0, vy: 0
-                    }));
-                    break;
-                case 10: // Tesla Arcs
-                    state.sparks = [];
-                    break;
-                case 11: // Kinetic Stretch
-                    state.scale = 0.1;
-                    break;
-                case 12: // Golden Stardust Constellation
-                    const pts12 = sampleTextParticles('2027', `900 ${fontSize}px 'Share Tech Mono', monospace`, 16);
-                    particles = pts12.map(p => ({
-                        x: p.x, y: p.y,
-                        vx: (Math.random()-0.5)*1.5, vy: (Math.random()-0.5)*1.5
-                    }));
-                    break;
-                case 13: // Tokamak Fusion
-                    state.charge = 0;
-                    break;
-                case 14: // Liquid Chrome
-                    const pts14 = sampleTextParticles('2027', `900 ${fontSize}px 'Orbitron', sans-serif`, 6);
-                    particles = pts14.map(p => ({
-                        tx: p.x, ty: p.y,
-                        x: width/2 + (Math.random()-0.5)*100,
-                        y: height/2 + (Math.random()-0.5)*100,
-                        r: Math.random()*6 + 2
-                    }));
-                    break;
-                case 15: // Mechanical Gears
-                    state.gearAngle = 0;
-                    break;
-                case 16: // Warp Jump Tunnel
-                    state.stars = [];
-                    for(let i=0; i<250; i++) {
-                        state.stars.push({
-                            x: (Math.random()-0.5)*width,
-                            y: (Math.random()-0.5)*height,
-                            z: Math.random()*width
-                        });
-                    }
-                    break;
-                case 17: // Cyber Waveform Equalizer
-                    state.bars = 64;
-                    break;
-                case 18: // Cosmic Arcana Rune Circle
-                    state.runeAngle = 0;
-                    break;
-                case 19: // Fireworks Camera Zoom
-                    state.rocket = { x: width/2, y: height + 50, vy: -6, exploded: false };
-                    state.fireworkParticles = [];
-                    state.camZoom = 1.0;
-                    state.camY = height/2;
-                    break;
-            }
+        // Cannon Barrel
+        ctx.save();
+        ctx.rotate(pos.angle + Math.PI / 2);
+        const barrelGradient = ctx.createLinearGradient(-12, 0, 12, 0);
+        barrelGradient.addColorStop(0, '#a855f7');
+        barrelGradient.addColorStop(0.5, '#ffffff');
+        barrelGradient.addColorStop(1, '#ff007f');
+        ctx.fillStyle = barrelGradient;
+        ctx.fillRect(-12, -55, 24, 55);
+        
+        // Barrel Ring Accent
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-14, -58, 28, 6);
+        ctx.restore();
 
-            render();
-        }
+        // Cannon Dome Base
+        const baseGrad = ctx.createRadialGradient(0, 0, 5, 0, 0, 45);
+        baseGrad.addColorStop(0, '#ffffff');
+        baseGrad.addColorStop(0.5, '#a855f7');
+        baseGrad.addColorStop(1, '#1e0536');
+        ctx.fillStyle = baseGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 45, Math.PI, 0, false);
+        ctx.fill();
 
-        // --- MAIN RENDER LOOP ---
-        function render() {
-            // Deep Obsidian fill with smooth trailing opacity
-            ctx.fillStyle = 'rgba(3, 1, 8, 0.28)';
-            ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+      }
+    }
 
-            animProgress += 0.007 * animSpeed;
-            if (animProgress > 1.0) animProgress = 1.0;
+    // --- INIT SPECTACLE ---
+    function initSpectacle() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      document.getElementById('replay-btn').classList.remove('visible');
 
-            if (Math.abs(animProgress - 0.5) < 0.007) audio.playExplosion();
+      progress = 0;
+      hasShotSound = false;
+      hasExplodedSound = false;
+      particles = [];
+      cannonballs = [];
 
-            switch(currentMode) {
-                case 0: drawGlitchShatter(); break;
-                case 1: drawVioletPortal(); break;
-                case 2: drawSpectralPrismWave(); break;
-                case 3: drawNebulaBlast(); break;
-                case 4: drawQuantumBubblePop(); break;
-                case 5: drawCrystalShards(); break;
-                case 6: drawMatrixCascade(); break;
-                case 7: drawSynthwaveGrid(); break;
-                case 8: drawSubatomicCollision(); break;
-                case 9: drawBioluminescentSwarm(); break;
-                case 10: drawTeslaLightning(); break;
-                case 11: drawKineticStretch(); break;
-                case 12: drawZodiacMap(); break;
-                case 13: drawTokamakFusion(); break;
-                case 14: drawLiquidChrome(); break;
-                case 15: drawMechanicalGears(); break;
-                case 16: drawWarpTunnel(); break;
-                case 17: drawSoundEqualizer(); break;
-                case 18: drawArcanaCircle(); break;
-                case 19: drawFireworkCameraZoom(); break;
-            }
+      const targetX = width / 2;
+      const targetY = height / 2 - 20;
 
-            if (animProgress < 1.0 || isAutoPlay || currentMode === 19) {
-                animationFrameId = requestAnimationFrame(render);
-            }
-        }
+      // 3 Cannonballs from Left, Center, Right
+      const origins = [
+        { x: width * 0.15, y: height - 30 },
+        { x: width * 0.5,  y: height - 30 },
+        { x: width * 0.85, y: height - 30 }
+      ];
 
-        // --- MODE DRAWING ALGORITHMS ---
+      for (let orig of origins) {
+        cannonballs.push({
+          x: orig.x,
+          y: orig.y,
+          startX: orig.x,
+          startY: orig.y,
+          targetX: targetX + (orig.x - width/2)*0.2, // Slightly spread targets
+          targetY: targetY,
+          radius: 7,
+          trail: []
+        });
+      }
 
-        function drawTextWithSubtitle(primaryText, font, subFont, primaryColor, shadowColor) {
-            const fontSize = Math.min(width * 0.22, 220);
-            ctx.save();
-            ctx.font = font;
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillStyle = primaryColor;
-            ctx.shadowBlur = 35; ctx.shadowColor = shadowColor;
-            ctx.fillText(primaryText, width/2, height/2 - 20);
+      const count = Math.max(target2026.length, target2027.length, 1200);
+      for (let i = 0; i < count; i++) {
+        const p26 = target2026[i % target2026.length] || { x: width/2, y: height/2 };
+        const p27 = target2027[i % target2027.length] || { x: width/2, y: height/2 };
 
-            if (animProgress > 0.3) {
-                const subSize = Math.max(16, Math.min(width * 0.04, 32));
-                ctx.font = `700 ${subSize}px 'Orbitron', sans-serif`;
-                ctx.fillStyle = '#ffffff';
-                ctx.shadowBlur = 20; ctx.shadowColor = '#a855f7';
-                ctx.fillText('HAPPY NEW YEAR', width/2, height/2 + (fontSize * 0.45));
-            }
-            ctx.restore();
-        }
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 26 + 12; // Explosive Velocity
 
-        function drawGlitchShatter() {
-            const fontSize = Math.min(width * 0.22, 220);
-            ctx.save();
-            const jitterX = animProgress < 0.85 ? (Math.random() - 0.5) * 22 : 0;
-            const jitterY = animProgress < 0.85 ? (Math.random() - 0.5) * 22 : 0;
-            
-            ctx.font = `900 ${fontSize}px 'Orbitron', sans-serif`;
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        particles.push({
+          x: p26.x,
+          y: p26.y,
+          originX: p26.x,
+          originY: p26.y,
+          targetX: p27.x,
+          targetY: p27.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: Math.random() * 2.5 + 1.2,
+          color: Math.random() > 0.35 ? '#ffffff' : (Math.random() > 0.5 ? '#ff007f' : '#ff66cc')
+        });
+      }
 
-            // Pink RGB Channel Split
+      lastTime = performance.now();
+      loop();
+    }
+
+    // --- MAIN RENDER LOOP ---
+    function loop() {
+      const now = performance.now();
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      // Fast travel progress (~0.35s to hit target)
+      progress += dt * 0.45;
+
+      if (progress > 0.05 && !hasShotSound) {
+        audioEngine.playTripleShot();
+        hasShotSound = true;
+      }
+
+      // INSTANT IMPACT: Hits target at progress 0.28!
+      const IMPACT_THRESHOLD = 0.28;
+      const isExploded = progress >= IMPACT_THRESHOLD;
+
+      if (isExploded && !hasExplodedSound) {
+        audioEngine.playCannonExplosion();
+        hasExplodedSound = true;
+      }
+
+      if (progress >= 1.2) {
+        document.getElementById('replay-btn').classList.add('visible');
+      }
+
+      // Draw Starfield & Cannons
+      drawWhiteStarfield();
+      drawCyberCannons();
+
+      // --- CANNONBALLS FLIGHT ---
+      if (!isExploded) {
+        const flightRatio = Math.min(1, progress / IMPACT_THRESHOLD);
+
+        for (let ball of cannonballs) {
+          ball.x = ball.startX + (ball.targetX - ball.startX) * flightRatio;
+          ball.y = ball.startY + (ball.targetY - ball.startY) * flightRatio;
+
+          ball.trail.push({ x: ball.x, y: ball.y, alpha: 1 });
+
+          // Trail
+          ctx.save();
+          for (let t of ball.trail) {
+            t.alpha -= 0.12;
+            if (t.alpha <= 0) continue;
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, ball.radius * t.alpha, 0, Math.PI * 2);
             ctx.fillStyle = '#ff007f';
-            ctx.fillText('2027', width/2 + jitterX + 6, height/2 - 20 + jitterY);
-            // Violet Channel Split
-            ctx.fillStyle = '#a855f7';
-            ctx.fillText('2027', width/2 - jitterX - 6, height/2 - 20 - jitterY);
-            // Main White Glow
-            ctx.shadowBlur = 35; ctx.shadowColor = '#ff007f';
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText('2027', width/2, height/2 - 20);
+            ctx.globalAlpha = t.alpha;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#ff66cc';
+            ctx.fill();
+          }
+          ctx.restore();
 
-            if (animProgress > 0.35) {
-                const subSize = Math.max(16, Math.min(width * 0.04, 32));
-                ctx.font = `700 ${subSize}px 'Orbitron', sans-serif`;
-                ctx.fillStyle = '#ffb3de';
-                ctx.fillText('HAPPY NEW YEAR', width/2, height/2 + (fontSize * 0.45));
-            }
-            ctx.restore();
+          // Ball Head
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowBlur = 25;
+          ctx.shadowColor = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // --- PARTICLES (2026 -> INSTANT BURST -> MORPH 2027) ---
+      ctx.save();
+      for (let i = 0; i < particles.length; i++) {
+        let p = particles[i];
+
+        if (!isExploded) {
+          // Pre-explosion: 2026 intact
+          p.x = p.originX;
+          p.y = p.originY;
+        } else {
+          // INSTANT BURST PHASE (High speed scatter immediately upon hit)
+          if (progress < 0.52) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.86; // Friction deceleration
+            p.vy *= 0.86;
+          } else {
+            // RE-ASSEMBLY PHASE INTO 2027
+            p.x += (p.targetX - p.x) * 0.12;
+            p.y += (p.targetY - p.y) * 0.12;
+          }
         }
 
-        function drawVioletPortal() {
-            for(let p of particles) {
-                p.x += (p.tx - p.x) * 0.08 * animProgress;
-                p.y += (p.ty - p.y) * 0.08 * animProgress;
-                ctx.fillStyle = p.color;
-                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
-            }
-        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = '#ff007f';
+        ctx.fill();
+      }
+      ctx.restore();
 
-        function drawSpectralPrismWave() {
-            state.wavePhase += 0.05 * animSpeed;
-            ctx.save();
-            const fontSize = Math.min(width * 0.22, 220);
-            const w = width, h = height;
+      // --- HAPPY NEW YEAR SUBTEXT ---
+      if (isExploded) {
+        const textAlpha = Math.min(1, (progress - IMPACT_THRESHOLD) * 3.5);
+        const scale = 1 + (1 - textAlpha) * 0.15;
 
-            // Prism Wave spectrum ribbons
-            ctx.lineWidth = 3;
-            for(let i=0; i<5; i++) {
-                ctx.strokeStyle = i%2===0 ? '#ff007f' : '#a855f7';
-                ctx.beginPath();
-                for(let x=0; x<w; x+=20) {
-                    const y = h/2 + Math.sin(x*0.01 + state.wavePhase + i)*40;
-                    if(x===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-            }
+        ctx.save();
+        ctx.translate(width / 2, height / 2 - 20);
+        ctx.scale(scale, scale);
+        ctx.translate(-width / 2, -(height / 2 - 20));
 
-            if (animProgress > 0.25) {
-                drawTextWithSubtitle('2027', `900 ${fontSize}px 'Syncopate', sans-serif`, '', '#ffffff', '#6366f1');
-            }
-            ctx.restore();
-        }
+        const mainFontSize = Math.min(width * 0.22, 190);
+        const subFontSize = Math.min(width * 0.08, 62);
 
-        function drawNebulaBlast() {
-            for(let p of particles) {
-                if (animProgress < 0.4) {
-                    p.x += p.vx; p.y += p.vy;
-                } else {
-                    p.x += (p.tx - p.x) * 0.09;
-                    p.y += (p.ty - p.y) * 0.09;
-                }
-                ctx.fillStyle = p.color;
-                ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI*2); ctx.fill();
-            }
-        }
+        ctx.font = `900 ${subFontSize}px ${FONT_FAMILY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowBlur = 25;
+        ctx.shadowColor = '#a855f7';
+        ctx.fillStyle = '#ff66cc';
+        ctx.globalAlpha = textAlpha;
+        ctx.fillText('HAPPY NEW YEAR', width / 2, height / 2 + mainFontSize * 0.65);
 
-        function drawQuantumBubblePop() {
-            for(let p of particles) {
-                p.x += (p.tx - p.x) * 0.08 * animProgress;
-                p.y += (p.ty - p.y) * 0.08 * animProgress;
-                ctx.strokeStyle = '#ff2a8d'; ctx.lineWidth = 1.5;
-                ctx.fillStyle = 'rgba(255, 0, 127, 0.2)';
-                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.stroke(); ctx.fill();
-            }
-        }
+        ctx.restore();
+      }
 
-        function drawCrystalShards() {
-            for(let p of particles) {
-                p.x += (p.tx - p.x) * 0.08 * animProgress;
-                p.y += (p.ty - p.y) * 0.08 * animProgress;
-                ctx.save();
-                ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-                ctx.fillStyle = '#d8b4fe';
-                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
-                ctx.restore();
-            }
-        }
+      if (progress < 1.4) {
+        animFrameId = requestAnimationFrame(loop);
+      }
+    }
 
-        function drawMatrixCascade() {
-            ctx.fillStyle = '#ff00a0';
-            ctx.font = "16px 'Share Tech Mono', monospace";
-            for(let i=0; i<state.cols; i++) {
-                const char = String.fromCharCode(0x30A0 + Math.random()*96);
-                ctx.fillText(char, i*18, state.drops[i]*20);
-                if (state.drops[i]*20 > height && Math.random() > 0.975) state.drops[i] = 0;
-                state.drops[i]++;
-            }
-            if (animProgress > 0.35) {
-                const fontSize = Math.min(width * 0.22, 220);
-                drawTextWithSubtitle('2027', `900 ${fontSize}px 'Share Tech Mono', monospace`, '', '#ffffff', '#ff007f');
-            }
-        }
+    // --- EVENTS ---
+    document.getElementById('replay-btn').addEventListener('click', () => {
+      initSpectacle();
+    });
 
-        function drawSynthwaveGrid() {
-            ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1.5;
-            const horizon = height * 0.65;
-            for(let x=-width; x<width*2; x+=60) {
-                ctx.beginPath(); ctx.moveTo(width/2, horizon); ctx.lineTo(x, height); ctx.stroke();
-            }
-            if (animProgress > 0.3) {
-                const fontSize = Math.min(width * 0.22, 220);
-                drawTextWithSubtitle('2027', `900 ${fontSize}px 'Orbitron', sans-serif`, '', '#ffffff', '#ff007f');
-            }
-        }
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      createWhiteStarfield();
+      buildTextTargets();
+      initSpectacle();
+    });
 
-        function drawSubatomicCollision() {
-            ctx.save(); ctx.translate(width/2, height/2);
-            ctx.strokeStyle = '#ff007f'; ctx.lineWidth = 4; ctx.shadowBlur = 20; ctx.shadowColor = '#ff007f';
-            ctx.beginPath(); ctx.arc(0, 0, state.ringRadius, 0, Math.PI*2); ctx.stroke();
-            ctx.restore();
-
-            if (animProgress > 0.4) {
-                const fontSize = Math.min(width * 0.22, 220);
-                drawTextWithSubtitle('2027', `900 ${fontSize}px 'Orbitron', sans-serif`, '', '#ffffff', '#a855f7');
-            }
-        }
-
-        function drawBioluminescentSwarm() {
-            for(let p of particles) {
-                p.x += (p.tx - p.x) * 0.07 * animProgress;
-                p.y += (p.ty - p.y) * 0.07 * animProgress;
-                ctx.fillStyle = '#ff66cc';
-                ctx.beginPath(); ctx.arc(p.x, p.y, 2.8, 0, Math.PI*2); ctx.fill();
-            }
-        }
-
-        function drawTeslaLightning() {
-            if (Math.random() > 0.35) {
-                ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(width/2 + (Math.random()-0.5)*200, 0);
-                ctx.lineTo(width/2 + (Math.random()-0.5)*150, height/2);
-                ctx.stroke();
-            }
-            if (animProgress > 0.3) {
-                const fontSize = Math.min(width * 0.22, 220);
-                drawTextWithSubtitle('2027', `900 ${fontSize}px 'Orbitron', sans-serif`, '', '#ffffff', '#c084fc');
-            }
-        }
-
-        function drawKineticStretch() {
-            const fontSize = Math.min(width * 0.22, 220);
-            const scale = Math.min(1.0, 0.2 + animProgress * 1.2);
-            ctx.save(); ctx.translate(width/2, height/2); ctx.scale(scale, scale);
-            ctx.translate(-width/2, -height/2);
-            drawTextWithSubtitle('2027', `900 ${fontSize}px 'Fira Code', monospace`, '', '#ff007f', '#ff007f');
-            ctx.restore();
-        }
-
-        function drawZodiacMap() {
-            ctx.strokeStyle = 'rgba(255, 0, 128, 0.4)'; ctx.lineWidth = 1;
-            for(let i=0; i<particles.length; i++) {
-                let p1 = particles[i];
-                if (animProgress < 0.4) { p1.x += p1.vx; p1.y += p1.vy; }
-                for(let j=i+1; j<particles.length; j++) {
-                    let p2 = particles[j];
-                    if (Math.hypot(p1.x-p2.x, p1.y-p2.y) < 55) {
-                        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-                    }
-                }
-                ctx.fillStyle = '#ffffff'; ctx.fillRect(p1.x-1, p1.y-1, 3, 3);
-            }
-        }
-
-        function drawTokamakFusion() {
-            state.charge += 0.05;
-            ctx.save(); ctx.translate(width/2, height/2);
-            ctx.strokeStyle = '#d946ef'; ctx.lineWidth = 5; ctx.shadowBlur = 25; ctx.shadowColor = '#d946ef';
-            ctx.beginPath(); ctx.arc(0, 0, 100 + Math.sin(state.charge)*10, 0, Math.PI*2); ctx.stroke();
-            ctx.restore();
-
-            if (animProgress > 0.4) {
-                const fontSize = Math.min(width * 0.22, 220);
-                drawTextWithSubtitle('2027', `900 ${fontSize}px 'Orbitron', sans-serif`, '', '#ffffff', '#d946ef');
-            }
-        }
-
-        function drawLiquidChrome() {
-            ctx.fillStyle = '#f472b6';
-            for(let p of particles) {
-                p.x += (p.tx - p.x) * 0.09 * animProgress;
-                p.y += (p.ty - p.y) * 0.09 * animProgress;
-                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
-            }
-        }
-
-        function drawMechanicalGears() {
-            state.gearAngle += 0.02;
-            ctx.save(); ctx.translate(width/2, height/2); ctx.rotate(state.gearAngle);
-            ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 4; ctx.shadowBlur = 15; ctx.shadowColor = '#a855f7';
-            ctx.beginPath(); ctx.arc(0, 0, 150, 0, Math.PI*2); ctx.stroke();
-            ctx.restore();
-
-            if (animProgress > 0.35) {
-                const fontSize = Math.min(width * 0.2, 200);
-                drawTextWithSubtitle('2027', `900 ${fontSize}px 'Cinzel', serif`, '', '#ff007f', '#ff007f');
-            }
-        }
-
-        function drawWarpTunnel() {
-            ctx.fillStyle = '#ff00a0';
-            for(let s of state.stars) {
-                s.z -= 8 * animSpeed;
-                if (s.z <= 0) s.z = width;
-                const k = 128 / s.z;
-                const px = s.x * k + width/2;
-                const py = s.y * k + height/2;
-                if (px >= 0 && px < width && py >= 0 && py < height) {
-                    const size = Math.max(1, (1 - s.z/width) * 4);
-                    ctx.fillRect(px, py, size, size);
-                }
-            }
-            if (animProgress > 0.4) {
-                const fontSize = Math.min(width * 0.22, 220);
-                drawTextWithSubtitle('2027', `900 ${fontSize}px 'Orbitron', sans-serif`, '', '#ffffff', '#a855f7');
-            }
-        }
-
-        function drawSoundEqualizer() {
-            const numBars = 40;
-            const barWidth = 12;
-            const startX = width/2 - (numBars * barWidth) / 2;
-            for(let i=0; i<numBars; i++) {
-                const h = Math.sin(i*0.4 + animProgress*10)*80 + 20;
-                ctx.fillStyle = '#ff66cc';
-                ctx.fillRect(startX + i*barWidth, height/2 - h/2, barWidth - 3, h);
-            }
-            if (animProgress > 0.3) {
-                const fontSize = Math.min(width * 0.22, 220);
-                drawTextWithSubtitle('2027', `900 ${fontSize}px 'Orbitron', sans-serif`, '', '#ffffff', '#ff66cc');
-            }
-        }
-
-        function drawArcanaCircle() {
-            state.runeAngle += 0.015;
-            ctx.save(); ctx.translate(width/2, height/2); ctx.rotate(state.runeAngle);
-            ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3; ctx.shadowBlur = 20; ctx.shadowColor = '#c084fc';
-            ctx.beginPath(); ctx.arc(0, 0, 160, 0, Math.PI*2); ctx.stroke();
-            ctx.restore();
-
-            if (animProgress > 0.35) {
-                const fontSize = Math.min(width * 0.2, 200);
-                drawTextWithSubtitle('2027', `900 ${fontSize}px 'Cinzel Decorative', serif`, '', '#ffffff', '#c084fc');
-            }
-        }
-
-        function drawFireworkCameraZoom() {
-            const r = state.rocket;
-            
-            // Phase 1: Rocket launch & smooth tracking zoom
-            if (!r.exploded) {
-                r.y += r.vy * (1 / animSpeed);
-                state.camY += (r.y - state.camY) * 0.08;
-                state.camZoom += (2.0 - state.camZoom) * 0.03;
-
-                ctx.save();
-                ctx.translate(width/2, height/2);
-                ctx.scale(state.camZoom, state.camZoom);
-                ctx.translate(-width/2, -state.camY);
-
-                // Rocket trail spark
-                ctx.fillStyle = '#ff007f';
-                ctx.shadowBlur = 15; ctx.shadowColor = '#ff007f';
-                ctx.beginPath(); ctx.arc(r.x, r.y, 4, 0, Math.PI*2); ctx.fill();
-
-                ctx.restore();
-
-                // Apex burst trigger
-                if (r.y <= height * 0.38) {
-                    r.exploded = true;
-                    audio.playExplosion();
-                    const fontSize = Math.min(width * 0.22, 220);
-                    const pts = sampleTextParticles('2027', `900 ${fontSize}px 'Orbitron', sans-serif`, 6);
-                    state.fireworkParticles = pts.map(p => ({
-                        x: r.x, y: r.y,
-                        tx: p.x, ty: p.y,
-                        color: Math.random() > 0.5 ? '#ff007f' : '#a855f7',
-                        size: Math.random()*3 + 1.5
-                    }));
-                }
-            } else {
-                // Phase 2: Burst & reveal zoom-out
-                state.camZoom += (1.0 - state.camZoom) * 0.08;
-                state.camY += (height/2 - state.camY) * 0.08;
-
-                ctx.save();
-                ctx.translate(width/2, height/2);
-                ctx.scale(state.camZoom, state.camZoom);
-                ctx.translate(-width/2, -state.camY);
-
-                for(let p of state.fireworkParticles) {
-                    p.x += (p.tx - p.x) * 0.1;
-                    p.y += (p.ty - p.y) * 0.1;
-                    ctx.fillStyle = p.color;
-                    ctx.shadowBlur = 10; ctx.shadowColor = p.color;
-                    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
-                }
-
-                ctx.restore();
-            }
-        }
-
-        // --- UI BUILDER & EVENT LISTENERS ---
-        function populateModeList() {
-            const container = document.getElementById('modeListContainer');
-            container.innerHTML = '';
-            MODE_DEFINITIONS.forEach((m, idx) => {
-                const btn = document.createElement('button');
-                btn.className = `glass-btn w-full p-3 rounded-xl flex items-center space-x-3 text-left ${idx === currentMode ? 'active' : ''}`;
-                btn.onclick = () => { initMode(idx); closeSidebar(); };
-                btn.innerHTML = `
-                    <div class="w-10 h-10 rounded-lg flex items-center justify-center text-base" style="background:${m.color}22; color:${m.color}">
-                        <i class="fa-solid ${m.icon}"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="font-bold text-xs md:text-sm text-white truncate">${m.title}</div>
-                        <div class="text-[10px] text-purple-300/70 truncate">${m.desc}</div>
-                    </div>
-                `;
-                container.appendChild(btn);
-            });
-        }
-
-        function updateModeUI() {
-            const btns = document.querySelectorAll('#modeListContainer button');
-            btns.forEach((btn, idx) => {
-                if (idx === currentMode) btn.classList.add('active');
-                else btn.classList.remove('active');
-            });
-        }
-
-        const sidebar = document.getElementById('sidebar');
-        function openSidebar() { sidebar.classList.remove('-translate-x-full'); }
-        function closeSidebar() { sidebar.classList.add('-translate-x-full'); }
-
-        document.getElementById('toggleSidebarBtn').onclick = openSidebar;
-        document.getElementById('closeSidebarBtn').onclick = closeSidebar;
-        document.getElementById('replayCurrentBtn').onclick = () => initMode(currentMode);
-
-        document.getElementById('speedSlider').oninput = (e) => {
-            animSpeed = parseFloat(e.target.value);
-            document.getElementById('speedValueText').innerText = animSpeed.toFixed(1) + 'x';
-        };
-
-        const soundBtn = document.getElementById('soundToggleBtn');
-        soundBtn.onclick = () => {
-            audio.init(); audio.enabled = !audio.enabled;
-            soundBtn.innerHTML = audio.enabled ?
-                `<i class="fa-solid fa-volume-high text-pink-400"></i><span class="hidden md:inline">AUDIO ON</span>` :
-                `<i class="fa-solid fa-volume-xmark text-pink-400"></i><span class="hidden md:inline">AUDIO SFX</span>`;
-        };
-
-        const autoPlayBtn = document.getElementById('autoPlayToggleBtn');
-        autoPlayBtn.onclick = () => {
-            isAutoPlay = !isAutoPlay;
-            if (isAutoPlay) {
-                autoPlayBtn.innerHTML = `<i class="fa-solid fa-pause text-xs text-pink-400"></i><span class="hidden md:inline">AUTOPLAY: ON</span>`;
-                autoPlayTimer = setInterval(() => {
-                    initMode((currentMode + 1) % 20);
-                }, 4200);
-            } else {
-                autoPlayBtn.innerHTML = `<i class="fa-solid fa-play text-xs text-purple-300"></i><span class="hidden md:inline">AUTOPLAY: OFF</span>`;
-                clearInterval(autoPlayTimer);
-            }
-        };
-
-        // STARTUP INITIALIZATION
-        populateModeList();
-        initMode(0);
-    </script>
+    document.fonts.ready.then(() => {
+      createWhiteStarfield();
+      buildTextTargets();
+      initSpectacle();
+    });
+  </script>
 </body>
 </html>
