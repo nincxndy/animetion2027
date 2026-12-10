@@ -37,6 +37,26 @@
       width: 100%;
       height: 100%;
     }
+
+    /* ปุ่มแตะเพื่อเปิดเสียง (โผล่เมื่อเบราว์เซอร์บล็อกเสียง) */
+    #sound-unlock {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      padding: 12px 22px;
+      border: 1px solid #ff66cc;
+      border-radius: 999px;
+      background: rgba(30, 5, 54, 0.85);
+      color: #fff;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0 18px #ff007f;
+    }
+    #sound-unlock[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -44,102 +64,134 @@
   <div id="canvas-container">
     <canvas id="mainCanvas"></canvas>
   </div>
+  <button id="sound-unlock" hidden>🔊 แตะเพื่อเปิดเสียง</button>
 
   <script>
     const FONT_FAMILY = "'Inter', system-ui, sans-serif";
 
-    // --- AUDIO ENGINE ---
-    class AudioEngine {
-      constructor() {
-        this.ctx = null;
-      }
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      }
-      playTripleShot() {
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        
-        // 3 Laser shots in rapid succession
-        for(let i = 0; i < 3; i++) {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(700 - i*80, now + i*0.05);
-          osc.frequency.exponentialRampToValueAtTime(120, now + 0.35 + i*0.05);
-          gain.gain.setValueAtTime(0.18, now + i*0.05);
-          gain.gain.linearRampToValueAtTime(0.001, now + 0.35 + i*0.05);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now + i*0.05);
-          osc.stop(now + 0.35 + i*0.05);
-        }
-      }
-      playCannonExplosion() {
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
+    // =========================================================
+    // ระบบเสียงกลาง: เล่นไม่ได้เพราะโดนบล็อก -> รอผู้ใช้แตะจอแล้วลองใหม่
+    // =========================================================
+    const unlockBtn = document.getElementById('sound-unlock');
+    const blocked = new Map();
+    let audioCtx = null;
 
-        // Massive Heavy Sub Bass Impact
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(20, now + 1.8);
-        gain.gain.setValueAtTime(0.8, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 1.8);
-
-        // Treble Chime
-        const chime = this.ctx.createOscillator();
-        const chimeGain = this.ctx.createGain();
-        chime.type = 'sine';
-        chime.frequency.setValueAtTime(600, now);
-        chime.frequency.exponentialRampToValueAtTime(1400, now + 0.8);
-        chimeGain.gain.setValueAtTime(0.25, now);
-        chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-        chime.connect(chimeGain);
-        chimeGain.connect(this.ctx.destination);
-        chime.start(now);
-        chime.stop(now + 0.8);
-      }
+    function getAudioCtx() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+      return audioCtx;
     }
 
-    const audioEngine = new AudioEngine();
+    function queueRetry(key, retry) {
+      blocked.set(key, retry);
+      if (unlockBtn) unlockBtn.hidden = false;
+    }
 
-    // --- FINAL MUSIC (plays after the cannon show ends) ---
-    const finalMusic = new Audio('final.mp3');
-    finalMusic.preload = 'auto';
-    const FINAL_MUSIC_VOLUME = 0.75; // ปรับความดังตรงนี้ (0.0 = เงียบ, 1.0 = ดังสุด)
-    finalMusic.volume = FINAL_MUSIC_VOLUME;
-    let finalMusicStarted = false;
-    let finalMusicPending = false;
+    function retryBlocked() {
+      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+      const jobs = [...blocked.values()];
+      blocked.clear();
+      if (unlockBtn) unlockBtn.hidden = true;
+      jobs.forEach(job => job());
+    }
+    ['click', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, retryBlocked));
 
-    function playFinalMusic() {
-      finalMusic.currentTime = 0;
-      finalMusic.play().catch(() => {
-        // Autoplay blocked: start on first user interaction
-        finalMusicPending = true;
+    function safePlay(audio, volume = 1.0) {
+      if (!audio) return Promise.resolve(false);
+      audio.muted = false;
+      audio.volume = volume;
+      return audio.play().then(() => true).catch(err => {
+        console.warn('Sound error:', err);
+        if (err.name === 'NotAllowedError') queueRetry(audio, () => safePlay(audio, volume));
+        return false;
       });
     }
-    function unlockFinalMusic() {
-      if (finalMusicPending) {
-        finalMusicPending = false;
-        finalMusic.play().catch(() => {});
+
+    // --- เสียงเอฟเฟกต์ (สังเคราะห์) ---
+    function playTripleShot() {
+      const ac = getAudioCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+
+      // 3 Laser shots in rapid succession
+      for (let i = 0; i < 3; i++) {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(700 - i * 80, now + i * 0.05);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.35 + i * 0.05);
+        gain.gain.setValueAtTime(0.18, now + i * 0.05);
+        gain.gain.linearRampToValueAtTime(0.001, now + 0.35 + i * 0.05);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now + i * 0.05);
+        osc.stop(now + 0.35 + i * 0.05);
       }
     }
-    ['click', 'touchstart', 'keydown'].forEach(ev =>
-      window.addEventListener(ev, unlockFinalMusic, { passive: true }));
+
+    function playCannonExplosion() {
+      const ac = getAudioCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+
+      // Massive Heavy Sub Bass Impact
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(20, now + 1.8);
+      gain.gain.setValueAtTime(0.8, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 1.8);
+
+      // Treble Chime
+      const chime = ac.createOscillator();
+      const chimeGain = ac.createGain();
+      chime.type = 'sine';
+      chime.frequency.setValueAtTime(600, now);
+      chime.frequency.exponentialRampToValueAtTime(1400, now + 0.8);
+      chimeGain.gain.setValueAtTime(0.25, now);
+      chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+      chime.connect(chimeGain);
+      chimeGain.connect(ac.destination);
+      chime.start(now);
+      chime.stop(now + 0.8);
+    }
+
+    // --- เพลงตอนจบ: final.mp3 แล้วต่อด้วย ss.mp3 ---
+    const finalMusic = new Audio('final.mp3');
+    finalMusic.preload = 'auto';
+    const FINAL_MUSIC_VOLUME = 0.75; // ความดังเพลงตอนจบ (0.0 - 1.0)
+
+    const afterMusic = new Audio('ss.mp3');
+    afterMusic.preload = 'auto';
+    const AFTER_MUSIC_VOLUME = 0.75;
+    const OVERLAP_SECONDS = 1; // เริ่ม ss.mp3 ก่อน final.mp3 จบกี่วินาที
+    let afterMusicStarted = false;
+    let overlapTimer = null;
+
+    function playAfterMusic() {
+      if (afterMusicStarted) return;
+      afterMusicStarted = true;
+      clearInterval(overlapTimer);
+      safePlay(afterMusic, AFTER_MUSIC_VOLUME);
+    }
+
+    function playFinalThenAfter() {
+      finalMusic.currentTime = 0;
+      finalMusic.addEventListener('ended', playAfterMusic); // กันพลาด
+      overlapTimer = setInterval(() => {
+        const left = finalMusic.duration - finalMusic.currentTime;
+        if (!finalMusic.paused && left <= OVERLAP_SECONDS) playAfterMusic();
+      }, 50);
+      safePlay(finalMusic, FINAL_MUSIC_VOLUME).then(ok => {
+        if (!ok && finalMusic.error) playAfterMusic(); // ไม่มีไฟล์ final.mp3 ให้เล่น ss.mp3 เลย
+      });
+    }
 
     // --- CANVAS & STATE ---
     const canvas = document.getElementById('mainCanvas');
@@ -147,6 +199,7 @@
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
 
+    let finalMusicStarted = false;
     let animFrameId = null;
     let stars = [];
     let particles = [];
@@ -197,7 +250,7 @@
     // --- TEXT SAMPLING ---
     function sampleTextPoints(text, fontSize) {
       const offCanvas = document.createElement('canvas');
-      const offCtx = offCanvas.getContext('2d');
+      const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
       offCanvas.width = width;
       offCanvas.height = height;
 
@@ -255,7 +308,7 @@
         barrelGradient.addColorStop(1, '#ff007f');
         ctx.fillStyle = barrelGradient;
         ctx.fillRect(-12, -55, 24, 55);
-        
+
         // Barrel Ring Accent
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(-14, -58, 28, 6);
@@ -276,16 +329,16 @@
     }
 
     // --- INIT SPECTACLE ---
-    function initSpectacle() {
+    // keepProgress = true: ใช้ตอนย่อ/ขยายหน้าจอ เพื่อไม่ให้ฉากเริ่มใหม่และเสียงไม่ซ้ำ
+    function initSpectacle(keepProgress = false) {
       if (animFrameId) cancelAnimationFrame(animFrameId);
 
-      progress = 0;
-      hasShotSound = false;
-      hasExplodedSound = false;
-      finalMusicStarted = false;
-      finalMusicPending = false;
-      finalMusic.pause();
-      finalMusic.currentTime = 0;
+      if (!keepProgress) {
+        progress = 0;
+        hasShotSound = false;
+        hasExplodedSound = false;
+        finalMusicStarted = false;
+      }
       particles = [];
       cannonballs = [];
 
@@ -321,8 +374,9 @@
         const speed = Math.random() * 26 + 12; // Explosive Velocity
 
         particles.push({
-          x: p26.x,
-          y: p26.y,
+          // ถ้าฉากเดินเลยช่วงรวมร่างเป็น 2027 แล้ว ให้เริ่มที่ตำแหน่ง 2027 เลย
+          x: progress >= 1.4 ? p27.x : p26.x,
+          y: progress >= 1.4 ? p27.y : p26.y,
           originX: p26.x,
           originY: p26.y,
           targetX: p27.x,
@@ -341,14 +395,14 @@
     // --- MAIN RENDER LOOP ---
     function loop() {
       const now = performance.now();
-      const dt = (now - lastTime) / 1000;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
       // Fast travel progress (~0.35s to hit target)
       progress += dt * 0.45;
 
       if (progress > 0.05 && !hasShotSound) {
-        audioEngine.playTripleShot();
+        playTripleShot();
         hasShotSound = true;
       }
 
@@ -357,13 +411,13 @@
       const isExploded = progress >= IMPACT_THRESHOLD;
 
       if (isExploded && !hasExplodedSound) {
-        audioEngine.playCannonExplosion();
+        playCannonExplosion();
         hasExplodedSound = true;
       }
 
       if (progress >= 1.2 && !finalMusicStarted) {
         finalMusicStarted = true;
-        playFinalMusic();
+        playFinalThenAfter();
       }
 
       // Draw Starfield & Cannons
@@ -469,19 +523,21 @@
       }
     }
 
-    // --- EVENTS ---
-    window.addEventListener('resize', () => {
+    // --- START / EVENTS ---
+    function render(keepProgress) {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
       createWhiteStarfield();
       buildTextTargets();
-      initSpectacle();
-    });
+      initSpectacle(keepProgress);
+    }
 
-    document.fonts.ready.then(() => {
-      createWhiteStarfield();
-      buildTextTargets();
-      initSpectacle();
+    // รอฟอนต์ Inter สูงสุด 0.8 วินาที กันจอดำถ้าเน็ตช้า
+    const fontReady = document.fonts.load('900 100px Inter').catch(() => {});
+    const fontTimeout = new Promise(done => setTimeout(done, 800));
+    Promise.race([fontReady, fontTimeout]).then(() => {
+      render(false);
+      window.addEventListener('resize', () => render(true));
     });
   </script>
 </body>
