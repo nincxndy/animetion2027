@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2026 to 2027 Triple Cyber Cannon Explosion</title>
+  <title>2026 to 2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap" rel="stylesheet">
@@ -37,42 +37,6 @@
       width: 100%;
       height: 100%;
     }
-
-    /* UI Replay Button */
-    #replay-btn {
-      position: absolute;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10;
-      background: linear-gradient(135deg, rgba(255, 0, 127, 0.4), rgba(168, 85, 247, 0.4));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 0, 127, 0.5);
-      color: #fff;
-      padding: 12px 32px;
-      border-radius: 30px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 0 25px rgba(255, 0, 127, 0.4);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    #replay-btn.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    #replay-btn:hover {
-      background: linear-gradient(135deg, #ff007f, #a855f7);
-      box-shadow: 0 0 35px rgba(255, 0, 127, 0.8);
-      transform: translateX(-50%) scale(1.05);
-    }
   </style>
 </head>
 <body>
@@ -80,8 +44,6 @@
   <div id="canvas-container">
     <canvas id="mainCanvas"></canvas>
   </div>
-
-  <button id="replay-btn">▶ REPLAY TRIPLE CANNON</button>
 
   <script>
     const FONT_FAMILY = "'Inter', system-ui, sans-serif";
@@ -154,6 +116,30 @@
     }
 
     const audioEngine = new AudioEngine();
+
+    // --- FINAL MUSIC (plays after the cannon show ends) ---
+    const finalMusic = new Audio('final.mp3');
+    finalMusic.preload = 'auto';
+    const FINAL_MUSIC_VOLUME = 0.75; // ปรับความดังตรงนี้ (0.0 = เงียบ, 1.0 = ดังสุด)
+    finalMusic.volume = FINAL_MUSIC_VOLUME;
+    let finalMusicStarted = false;
+    let finalMusicPending = false;
+
+    function playFinalMusic() {
+      finalMusic.currentTime = 0;
+      finalMusic.play().catch(() => {
+        // Autoplay blocked: start on first user interaction
+        finalMusicPending = true;
+      });
+    }
+    function unlockFinalMusic() {
+      if (finalMusicPending) {
+        finalMusicPending = false;
+        finalMusic.play().catch(() => {});
+      }
+    }
+    ['click', 'touchstart', 'keydown'].forEach(ev =>
+      window.addEventListener(ev, unlockFinalMusic, { passive: true }));
 
     // --- CANVAS & STATE ---
     const canvas = document.getElementById('mainCanvas');
@@ -292,11 +278,14 @@
     // --- INIT SPECTACLE ---
     function initSpectacle() {
       if (animFrameId) cancelAnimationFrame(animFrameId);
-      document.getElementById('replay-btn').classList.remove('visible');
 
       progress = 0;
       hasShotSound = false;
       hasExplodedSound = false;
+      finalMusicStarted = false;
+      finalMusicPending = false;
+      finalMusic.pause();
+      finalMusic.currentTime = 0;
       particles = [];
       cannonballs = [];
 
@@ -372,8 +361,9 @@
         hasExplodedSound = true;
       }
 
-      if (progress >= 1.2) {
-        document.getElementById('replay-btn').classList.add('visible');
+      if (progress >= 1.2 && !finalMusicStarted) {
+        finalMusicStarted = true;
+        playFinalMusic();
       }
 
       // Draw Starfield & Cannons
@@ -480,10 +470,6 @@
     }
 
     // --- EVENTS ---
-    document.getElementById('replay-btn').addEventListener('click', () => {
-      initSpectacle();
-    });
-
     window.addEventListener('resize', () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
