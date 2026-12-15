@@ -43,7 +43,7 @@ const SUBJ7 = 'ภาษาไทย;คณิตศาสตร์;วิทย
 const B = [
   {
     id: 'b1',
-    name: 'อาคาร 1 อำนวยการ',
+    name: 'อาคาร 3',
     en: 'Administration Building',
     c: '#ff7a59',
     x: 425,
@@ -74,7 +74,7 @@ const B = [
   },
   {
     id: 'b2',
-    name: 'อาคารเรียน 2 (ม.ต้น)',
+    name: 'อาคารเรียนวิทยาศาสตร์',
     en: 'Junior High Building',
     c: '#2fb5c9',
     x: 200,
