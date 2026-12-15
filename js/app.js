@@ -1,7 +1,7 @@
 /* =====================================================================
    app.js — ตรรกะของแอป (ต้องโหลดหลัง data.js เพราะใช้ B, TEACH, DAYS, CLS)
    ส่วนประกอบ:
-     1) สร้างฉาก 3D       2) ควบคุมกล้อง (ลาก/ซูม/หมุน)
+     1) สร้างฉาก 3D       2) ควบคุมกล้อง (ลากเลื่อน/หมุน/ซูม)
      3) สถานะ + แผงข้อมูล  4) ค้นหา       5) ซ่อน/แสดงเมนู
    ===================================================================== */
 
@@ -68,38 +68,61 @@ B.forEach((b) => {
 world.innerHTML = h; // ใส่ทั้งหมดลง DOM ครั้งเดียว (เร็วกว่าเพิ่มทีละชิ้น)
 
 /* ---------- 2) กล้อง ----------
-   V เก็บมุมมองปัจจุบัน; apply() เขียนค่าลง CSS variable -> CSS จะหมุน/ซูม #world ให้เอง */
-const V = { rx: 58, rz: 40, z: 0.72 },
+   V เก็บมุมมองและตำแหน่งเลื่อนปัจจุบัน
+   - ลากซ้าย (ปุ่ม 0 หรือ 1 นิ้ว): เลื่อนแผนที่ (px, py)
+   - ลากขวา (ปุ่ม 2) หรือกด Shift + ลาก: หมุนมุมกล้อง (rz, rx)
+   - ล้อเมาส์: ซูมเข้า/ออก (z) */
+const V = { rx: 58, rz: 40, z: 0.72, px: 0, py: 0 },
   stage = $('#stage'),
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
 const apply = () => {
   const s = document.documentElement.style;
   s.setProperty('--rx', V.rx + 'deg');
   s.setProperty('--rz', V.rz + 'deg');
   s.setProperty('--zoom', V.z);
+  world.style.transform = `translate3d(${V.px}px, ${V.py}px, 0) scale(${V.z}) rotateX(${V.rx}deg) rotateZ(${V.rz}deg)`;
 };
+
 let drag = null,
-  moved = 0; // drag = ตำแหน่งเมาส์ล่าสุดขณะลาก, moved = ระยะที่ลากสะสม
+  moved = 0;
+
 stage.addEventListener('pointerdown', (e) => {
-  drag = { x: e.clientX, y: e.clientY };
+  if (e.target.closest('button, input, #panel, .dock, .title, .ctrl')) return;
+  drag = {
+    x: e.clientX,
+    y: e.clientY,
+    mode: e.button === 2 || e.shiftKey ? 'rotate' : 'pan',
+  };
   moved = 0;
   stage.classList.add('drag');
 });
-// ลากแนวนอน = หมุนรอบแกนตั้ง (rz) / ลากแนวตั้ง = ก้มเงย (rx) จำกัด 15°–80°
+
+stage.addEventListener('contextmenu', (e) => e.preventDefault());
+
 addEventListener('pointermove', (e) => {
   if (!drag) return;
   const dx = e.clientX - drag.x,
     dy = e.clientY - drag.y;
   moved += Math.abs(dx) + Math.abs(dy);
-  drag = { x: e.clientX, y: e.clientY };
-  V.rz += dx * 0.35;
-  V.rx = clamp(V.rx - dy * 0.25, 15, 80);
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+
+  if (drag.mode === 'rotate') {
+    V.rz += dx * 0.35;
+    V.rx = clamp(V.rx - dy * 0.25, 15, 80);
+  } else {
+    V.px = clamp(V.px + dx, -700, 700);
+    V.py = clamp(V.py + dy, -500, 500);
+  }
   apply();
 });
+
 addEventListener('pointerup', () => {
   drag = null;
   stage.classList.remove('drag');
 });
+
 // ล้อเมาส์ซูม จำกัด 0.35x–2x (passive:false เพื่อให้ preventDefault กันหน้าเลื่อนได้)
 stage.addEventListener(
   'wheel',
@@ -110,9 +133,10 @@ stage.addEventListener(
   },
   { passive: false },
 );
+
 // ปุ่มควบคุม: อ่านจาก data-a ของปุ่ม (in/out/rl/rr/reset)
 document.querySelector('.ctrl').addEventListener('click', (e) => {
-  const a = e.target.dataset.a;
+  const a = e.target.closest('button')?.dataset.a;
   if (!a) return;
   if (a == 'in') V.z = clamp(V.z * 1.2, 0.35, 2);
   if (a == 'out') V.z = clamp(V.z / 1.2, 0.35, 2);
@@ -122,16 +146,20 @@ document.querySelector('.ctrl').addEventListener('click', (e) => {
     V.rx = 58;
     V.rz = 40;
     V.z = 0.72;
+    V.px = 0;
+    V.py = 0;
     close();
   }
   apply();
 });
+
 // คลิกที่ชั้นของอาคาร -> เปิดข้อมูลอาคาร/ชั้นนั้น (ถ้าลากเกิน 6px ถือว่าเป็นการลาก ไม่ใช่คลิก)
 stage.addEventListener('click', (e) => {
   if (moved > 6) return;
   const f = e.target.closest('.floor');
   if (f) open(f.dataset.b, +f.dataset.f);
 });
+
 addEventListener('keydown', (e) => {
   if (e.key == 'Escape') close();
 });
