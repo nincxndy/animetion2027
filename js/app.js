@@ -97,15 +97,17 @@ world.innerHTML = h;
    - ลากซ้าย (ปุ่ม 0 หรือ 1 นิ้ว): เลื่อนแผนที่ (px, py)
    - ลากขวา (ปุ่ม 2) หรือกด Shift + ลาก: หมุนมุมกล้อง (rz, rx)
    - ล้อเมาส์: ซูมเข้า/ออก (z) */
-const V = { rx: 58, rz: 40, z: 0.72, px: 0, py: 0 },
+const V = { rx: 58, rz: -90, z: 0.72, px: 0, py: 0 },
   stage = $('#stage'),
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+const cmp = $('#cmp'); // เข็มทิศ: หมุนตามแผนที่ (ทิศเหนืออยู่บนแผนที่เมื่อ rz=0)
 const apply = () => {
   const s = document.documentElement.style;
   s.setProperty('--rx', V.rx + 'deg');
   s.setProperty('--rz', V.rz + 'deg');
   s.setProperty('--zoom', V.z);
+  cmp.style.transform = `rotate(${V.rz}deg)`;
   world.style.transform = `translate3d(${V.px}px, ${V.py}px, 0) scale(${V.z}) rotateX(${V.rx}deg) rotateZ(${V.rz}deg)`;
 };
 
@@ -134,7 +136,7 @@ addEventListener('pointermove', (e) => {
   drag.y = e.clientY;
 
   if (drag.mode === 'rotate') {
-    V.rz += dx * 0.35;
+    V.rz -= dx * 0.35;
     V.rx = clamp(V.rx - dy * 0.25, 15, 80);
   } else {
     V.px = clamp(V.px + dx, -700, 700);
@@ -169,7 +171,7 @@ document.querySelector('.ctrl').addEventListener('click', (e) => {
   if (a == 'rr') V.rz += 30;
   if (a == 'reset') {
     V.rx = 58;
-    V.rz = 40;
+    V.rz = -90;
     V.z = 0.72;
     V.px = 0;
     V.py = 0;

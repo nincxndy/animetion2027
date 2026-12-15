@@ -13,7 +13,7 @@
    ค่าเหล่านี้ถูกเปลี่ยนโดย JS (ฟังก์ชัน apply ใน app.js) */
 :root {
   --rx: 58deg;
-  --rz: 40deg;
+  --rz: -90deg;
   --zoom: 0.72;
   --pink: #ff3d81;
   --ora: #ffb04a;
@@ -50,6 +50,7 @@ button {
   position: fixed;
   inset: 0;
   perspective: 2600px;
+  perspective-origin: calc(50% - 190px) 50%; /* ให้ตรงกับจุดกึ่งกลางแผนที่ (#world เลื่อนซ้าย 190px) */
   cursor: grab;
   touch-action: none;
   overflow: hidden;
@@ -817,6 +818,16 @@ button {
     top: 38%;
   }
 
+  #stage {
+    perspective-origin: 50% 38%;
+  }
+
+  .compass {
+    left: auto;
+    right: 10px;
+    top: 56px;
+  }
+
   .logo-link {
     margin-right: 8px;
   }
@@ -926,6 +937,11 @@ body.hide-panel #world {
   left: 50%;
 }
 
+body.hide-panel #stage,
+body.hide-all #stage {
+  perspective-origin: 50% 50%;
+}
+
 body.hide-all .title {
   transform: translateY(-140%);
   opacity: 0;
@@ -980,3 +996,26 @@ body.hide-all #world {
 .deco .lbl b { font-size: 12px; padding: 1px 8px; border-width: 2px; }
 .deco .lbl b::after { display: none; }
 .fac { font-size: 13px; background: #7dffb022; border: 1px solid #7dffb055; border-radius: 10px; padding: 4px 10px; margin-bottom: 6px; }
+
+/* ---------- เข็มทิศ (#cmp หมุนตามมุมกล้องโดย JS) ---------- */
+.compass {
+  left: 24px;
+  top: 235px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: rgba(27, 16, 48, 0.55);
+  border: 2px solid #fff6;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+#cmp { position: absolute; inset: 0; }
+#cmp b { position: absolute; font-size: 13px; font-weight: 800; width: 20px; text-align: center; }
+#cmp .cn { left: 32px; top: 3px; color: #ff5d5d; }
+#cmp .cs { left: 32px; bottom: 3px; }
+#cmp .ce { right: 3px; top: 30px; }
+#cmp .cw { left: 3px; top: 30px; }
+#cmp i { position: absolute; left: 39px; top: 22px; width: 0; height: 0; border: 3px solid transparent; border-left-width: 3px; border-right-width: 3px; border-bottom: 20px solid #ff5d5d; border-top: 0; }
+#cmp i::after { content: ''; position: absolute; left: -3px; top: 20px; border: 3px solid transparent; border-top: 20px solid #fff; border-bottom: 0; }
+body.hide-ctrl .compass,
+body.hide-all .compass { opacity: 0; transition: opacity 0.35s; }
