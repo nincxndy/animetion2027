@@ -1,9 +1,9 @@
 /* =====================================================================
    style.css — สไตล์ทั้งหมดของแผนที่ 3D โรงเรียนป่าแดดวิทยาคม
    แนวคิดหลัก: ใช้ CSS 3D Transform (ไม่ใช้ WebGL/Three.js)
-   - #stage  = "กล้อง" (กำหนด perspective)
-   - #world  = "โลก 3D" ที่ถูกหมุน/ซูมด้วยตัวแปร --rx --rz --zoom
-   - อาคารแต่ละหลัง = กล่อง 5 ด้าน (หลังคา + ผนัง 4 ด้าน) ซ้อนเป็นชั้นๆ
+- #stage  = "กล้อง" (กำหนด perspective)
+- #world  = "โลก 3D" ที่ถูกหมุน/ซูมด้วยตัวแปร --rx --rz --zoom
+- อาคารแต่ละหลัง = กล่อง 5 ด้าน (หลังคา + ผนัง 4 ด้าน) ซ้อนเป็นชั้นๆ
    ===================================================================== */
 
 /* ---------- ตัวแปรหลัก ----------
@@ -52,10 +52,10 @@ button {
   overflow: hidden;
   background: radial-gradient(
     ellipse at 50% 115%,
-    #ffb04a 0,
-    #ff3d81 36%,
-    #5b1a7a 68%,
-    #1b1030 100%
+    #ff7eb3 0%,
+    #ff1e7a 36%,
+    #59062b 68%,
+    #050103 100%
   );
 }
 #stage.drag {
@@ -373,20 +373,36 @@ button {
 .title {
   left: 24px;
   top: 18px;
-  max-width: 320px;
+  max-width: 350px;
 }
 .title small {
+  display: block;
+  margin-bottom: 6px;
   letter-spacing: 3px;
   font-size: 11px;
   opacity: 0.85;
   font-weight: 600;
 }
+/* โลโก้โรงเรียนข้างชื่อ */
+#logo {
+  float: left;
+  width: 64px;
+  height: 128px;
+  margin-right: 12px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(255, 61, 129, 0.45));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+#logo:hover {
+  transform: scale(1.06);
+  filter: drop-shadow(0 8px 18px rgba(255, 77, 148, 0.65));
+}
 /* ชื่อโรงเรียน: ตัวอักษรไล่สีด้วย background-clip:text */
 .title h1 {
   font-style: italic;
   font-weight: 800;
-  font-size: 38px;
-  line-height: 1;
+  font-size: 34px;
+  line-height: 1.05;
   text-transform: none;
   background: linear-gradient(180deg, #fff 10%, #ffd1e3 45%, #ff7fb0);
   -webkit-background-clip: text;
@@ -399,8 +415,9 @@ button {
 }
 /* ช่องค้นหา + กล่องผลลัพธ์ (#res) */
 .search {
+  clear: both;
   position: relative;
-  margin-top: 12px;
+  padding-top: 12px;
 }
 .search input {
   width: 100%;
@@ -420,7 +437,7 @@ button {
   position: absolute;
   left: 0;
   right: 0;
-  top: 46px;
+  top: 58px;
   background: rgba(27, 16, 48, 0.94);
   border-radius: 14px;
   overflow: hidden;
@@ -699,11 +716,16 @@ button {
     left: 50%;
     top: 38%;
   }
+  #logo {
+    width: 48px;
+    height: 48px;
+    margin-right: 8px;
+  }
   .title h1 {
-    font-size: 26px;
+    font-size: 24px;
   }
   .title {
-    max-width: 220px;
+    max-width: 250px;
   }
   .hint {
     display: none;
