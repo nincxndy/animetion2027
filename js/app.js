@@ -10,50 +10,57 @@ const $ = (s) => document.querySelector(s),
   world = $('#world'),
   panel = $('#panel');
 let h = '<div class="ground"></div>';
-// ถนน 4 เส้น: [x, y, กว้าง, สูง, ทิศ] (h=แนวนอน, v=แนวตั้ง)
-[
-  [0, 300, 1200, 56, 'h'],
-  [0, 640, 1200, 50, 'h'],
-  [390, 0, 46, 900, 'v'],
-  [785, 0, 46, 900, 'v'],
-].forEach(
+/* ผังตามภาพดาวเทียม (วงแดง): ทองอุไร=ทิศเหนือ, สนามกีฬา=ตะวันออก, เนินป่า=กลาง, อาคารหลัก+ถนนหน้าอาคาร=กลางล่าง */
+// รั้ว/ขอบเขตโรงเรียน
+h +=
+  '<div style="position:absolute;left:100px;top:80px;width:1000px;height:800px;border:3px solid #e5484d;border-radius:42% 46% 40% 38% / 30% 34% 42% 40%;pointer-events:none"></div>';
+// ถนน: [x, y, กว้าง, สูง, ทิศ]
+const ROADS = [
+  [60, 560, 640, 36, 'h'], // ถนนหน้าอาคารหลัก
+  [664, 560, 36, 300, 'v'], // ถนนทางเข้า
+  [130, 110, 36, 620, 'v'], // ถนนด้านตะวันตก
+];
+ROADS.forEach(
   ([x, y, w, d, k]) =>
     (h += `<div class="road ${k}" style="left:${x}px;top:${y}px;width:${w}px;height:${d}px"></div>`),
 );
-// สวน บ่อน้ำ สนามกีฬา และป้ายทางเข้า
-h +=
-  '<div class="park" style="left:40px;top:560px;width:330px;height:60px"></div>';
-h +=
-  '<div class="park" style="left:40px;top:700px;width:350px;height:170px"></div>';
-h +=
-  '<div class="pond" style="left:90px;top:735px;width:230px;height:100px"></div>';
-h +=
-  '<div class="field" style="left:760px;top:700px;width:380px;height:170px"></div>';
-h += '<div class="gate" style="left:420px;top:866px">ทางเข้า / MAIN GATE</div>';
-// ต้นไม้ 46 ต้น: วางตำแหน่งด้วยสูตรกึ่งสุ่ม (คงที่ทุกครั้ง) แล้ว "ข้าม" จุดที่ชนกับอาคาร ถนน บ่อน้ำ หรือสนาม
-for (let i = 0; i < 46; i++) {
-  const x = 40 + ((i * 173) % 1120),
-    y = 30 + ((i * 97) % 850);
-  if (
-    B.some(
-      (b) =>
-        x > b.x - 30 &&
-        x < b.x + b.w + 30 &&
-        y > b.y - 30 &&
-        y < b.y + b.d + 30,
-    )
-  )
-    continue; // ชนอาคาร
-  if (
-    (x > 380 && x < 445) ||
-    (x > 775 && x < 840) ||
-    (y > 290 && y < 365) ||
-    (y > 630 && y < 695)
-  )
-    continue; // ชนถนน
-  if (x > 740 && y > 680) continue;
-  if (x > 80 && x < 330 && y > 725 && y < 845) continue; // ชนสนาม/บ่อ
-  h += `<div class="tree" style="left:${x}px;top:${y}px"><i></i></div>`;
+// เนินป่ากลางโรงเรียน, สนามกีฬา/ลู่วิ่งทางตะวันออก, บ่อน้ำ, ป้ายทางเข้า
+const HILL = [440, 170, 300, 310],
+  FIELD = [735, 200, 320, 420],
+  POND = [575, 735, 80, 50];
+h += `<div class="park" style="left:${HILL[0]}px;top:${HILL[1]}px;width:${HILL[2]}px;height:${HILL[3]}px;border-radius:48%"></div>`;
+h += `<div class="field" style="left:${FIELD[0]}px;top:${FIELD[1]}px;width:${FIELD[2]}px;height:${FIELD[3]}px;border-radius:150px"></div>`;
+h += `<div class="pond" style="left:${POND[0]}px;top:${POND[1]}px;width:${POND[2]}px;height:${POND[3]}px"></div>`;
+h += '<div class="gate" style="left:560px;top:866px">ทางเข้า / MAIN GATE</div>';
+// ต้นไม้: สุ่มแบบคงที่ ข้ามจุดที่ชนอาคาร ถนน สนาม บ่อน้ำ
+const inR = (x, y, [rx, ry, rw, rh], m = 0) =>
+  x > rx - m && x < rx + rw + m && y > ry - m && y < ry + rh + m;
+const blocked = (x, y) =>
+  B.some((b) => inR(x, y, [b.x, b.y, b.w, b.d], 25)) ||
+  ROADS.some((r) => inR(x, y, r, 12)) ||
+  inR(x, y, FIELD, 10) ||
+  inR(x, y, POND, 15);
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const tree = (x, y) =>
+  (h += `<div class="tree" style="left:${x}px;top:${y}px"><i></i></div>`);
+// ป่าบนเนินกลาง (หนาแน่น)
+for (let i = 0, n = 0; i < 400 && n < 60; i++) {
+  const x = HILL[0] + rnd() * HILL[2],
+    y = HILL[1] + rnd() * HILL[3],
+    ex = (x - HILL[0] - HILL[2] / 2) / (HILL[2] / 2),
+    ey = (y - HILL[1] - HILL[3] / 2) / (HILL[3] / 2);
+  if (ex * ex + ey * ey > 0.85 || blocked(x, y)) continue;
+  tree(x | 0, y | 0);
+  n++;
+}
+// ต้นไม้รอบรั้วโรงเรียน
+for (let i = 0, n = 0; i < 300 && n < 40; i++) {
+  const x = 110 + rnd() * 980,
+    y = 90 + rnd() * 780;
+  if (blocked(x, y) || inR(x, y, HILL, 0)) continue;
+  tree(x | 0, y | 0);
+  n++;
 }
 // อาคาร: ส่งตำแหน่ง/ขนาด/สีเข้า CSS ผ่านตัวแปร (--x --y ...) แล้วสร้าง 1 .floor ต่อ 1 ชั้น
 // ในแต่ละ .floor มี 5 หน้า: top (หลังคา), s/n/e/wst (ผนังใต้/เหนือ/ตะวันออก/ตะวันตก)
