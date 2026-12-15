@@ -10,33 +10,48 @@ const $ = (s) => document.querySelector(s),
   world = $('#world'),
   panel = $('#panel');
 let h = '<div class="ground"></div>';
-/* ผังตามภาพดาวเทียม (วงแดง): ทองอุไร=ทิศเหนือ, สนามกีฬา=ตะวันออก, เนินป่า=กลาง, อาคารหลัก+ถนนหน้าอาคาร=กลางล่าง */
-// รั้ว/ขอบเขตโรงเรียน
-h +=
-  '<div style="position:absolute;left:100px;top:80px;width:1000px;height:800px;border:3px solid #e5484d;border-radius:42% 46% 40% 38% / 30% 34% 42% 40%;pointer-events:none"></div>';
-// ถนน: [x, y, กว้าง, สูง, ทิศ]
+/* ผังตามรูปที่แนบ (พิกัดแปลงด้วย P ใน data.js)
+   ส้ม = ถนน/ทางเดิน (o)   ฟ้า = ทางเดินมีหลังคา (w) */
+const R = (x, y, w, d, k) => {
+  const p = P(x, y, w, d);
+  return [p.x, p.y, p.w, p.d, k];
+};
 const ROADS = [
-  [60, 560, 640, 36, 'h'], // ถนนหน้าอาคารหลัก
-  [664, 560, 36, 300, 'v'], // ถนนทางเข้า
-  [130, 110, 36, 620, 'v'], // ถนนด้านตะวันตก
+  R(215, 330, 200, 28, 'o'),
+  R(468, 615, 290, 28, 'o'),
+  R(735, 630, 22, 120, 'o'),
+  R(388, 712, 370, 34, 'o'),
+  R(150, 822, 400, 14, 'o'),
+  R(140, 720, 20, 200, 'o'),
+  R(505, 740, 20, 260, 'o'),
+  R(712, 750, 24, 240, 'o'),
+  R(505, 990, 230, 40, 'o'),
+  R(52, 617, 100, 18, 'o'),
+  R(375, 300, 25, 330, 'w'),
+  R(95, 610, 275, 28, 'w'),
+  R(445, 705, 22, 70, 'w'),
+  R(403, 812, 22, 26, 'w'),
 ];
 ROADS.forEach(
   ([x, y, w, d, k]) =>
     (h += `<div class="road ${k}" style="left:${x}px;top:${y}px;width:${w}px;height:${d}px"></div>`),
 );
-// เนินป่ากลางโรงเรียน, สนามกีฬา/ลู่วิ่งทางตะวันออก, บ่อน้ำ, ป้ายทางเข้า
-const HILL = [440, 170, 300, 310],
-  FIELD = [735, 200, 320, 420],
-  POND = [575, 735, 80, 50];
+// เนินป่ากลางโรงเรียน, สนามฟุตบอล, บ่อน้ำ
+const _h = P(410, 170, 390, 430),
+  _f = P(806, 248, 410, 560),
+  _p = P(595, 910, 100, 100);
+const HILL = [_h.x, _h.y, _h.w, _h.d],
+  FIELD = [_f.x, _f.y, _f.w, _f.d],
+  POND = [_p.x, _p.y, _p.w, _p.d];
 h += `<div class="park" style="left:${HILL[0]}px;top:${HILL[1]}px;width:${HILL[2]}px;height:${HILL[3]}px;border-radius:48%"></div>`;
 h += `<div class="field" style="left:${FIELD[0]}px;top:${FIELD[1]}px;width:${FIELD[2]}px;height:${FIELD[3]}px;border-radius:150px"></div>`;
 h += `<div class="pond" style="left:${POND[0]}px;top:${POND[1]}px;width:${POND[2]}px;height:${POND[3]}px"></div>`;
-h += '<div class="gate" style="left:560px;top:866px">ทางเข้า / MAIN GATE</div>';
 // ต้นไม้: สุ่มแบบคงที่ ข้ามจุดที่ชนอาคาร ถนน สนาม บ่อน้ำ
 const inR = (x, y, [rx, ry, rw, rh], m = 0) =>
   x > rx - m && x < rx + rw + m && y > ry - m && y < ry + rh + m;
 const blocked = (x, y) =>
   B.some((b) => inR(x, y, [b.x, b.y, b.w, b.d], 25)) ||
+  DECO.some((b) => inR(x, y, [b.x, b.y, b.w, b.d], 12)) ||
   ROADS.some((r) => inR(x, y, r, 12)) ||
   inR(x, y, FIELD, 10) ||
   inR(x, y, POND, 15);
@@ -44,8 +59,7 @@ let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const tree = (x, y) =>
   (h += `<div class="tree" style="left:${x}px;top:${y}px"><i></i></div>`);
-// ป่าบนเนินกลาง (หนาแน่น)
-for (let i = 0, n = 0; i < 400 && n < 60; i++) {
+for (let i = 0, n = 0; i < 600 && n < 70; i++) {
   const x = HILL[0] + rnd() * HILL[2],
     y = HILL[1] + rnd() * HILL[3],
     ex = (x - HILL[0] - HILL[2] / 2) / (HILL[2] / 2),
@@ -54,25 +68,29 @@ for (let i = 0, n = 0; i < 400 && n < 60; i++) {
   tree(x | 0, y | 0);
   n++;
 }
-// ต้นไม้รอบรั้วโรงเรียน
-for (let i = 0, n = 0; i < 300 && n < 40; i++) {
-  const x = 110 + rnd() * 980,
-    y = 90 + rnd() * 780;
+for (let i = 0, n = 0; i < 400 && n < 40; i++) {
+  const x = 70 + rnd() * 1020,
+    y = 20 + rnd() * 850;
   if (blocked(x, y) || inR(x, y, HILL, 0)) continue;
   tree(x | 0, y | 0);
   n++;
 }
-// อาคาร: ส่งตำแหน่ง/ขนาด/สีเข้า CSS ผ่านตัวแปร (--x --y ...) แล้วสร้าง 1 .floor ต่อ 1 ชั้น
-// ในแต่ละ .floor มี 5 หน้า: top (หลังคา), s/n/e/wst (ผนังใต้/เหนือ/ตะวันออก/ตะวันตก)
+// อาคารหลัก (คลิกได้): 1 .floor ต่อ 1 ชั้น ชั้นละ 5 หน้า
+const faces =
+  '<div class="face top"></div><div class="face side s"></div><div class="face side n"></div><div class="face side e"></div><div class="face side wst"></div>';
 B.forEach((b) => {
   h += `<div class="bld" data-id="${b.id}" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--fh:${b.fh}px;--c:${b.c};--n:${b.n}"><div class="shadow"></div>`;
   for (let i = 0; i < b.n; i++)
-    h +=
-      `<div class="floor" data-b="${b.id}" data-f="${i}" style="--i:${i}">` +
-      '<div class="face top"></div><div class="face side s"></div><div class="face side n"></div><div class="face side e"></div><div class="face side wst"></div></div>';
+    h += `<div class="floor${b.stilt && i == 0 ? ' stilt' : ''}" data-b="${b.id}" data-f="${i}" style="--i:${i}">${faces}</div>`;
   h += `<div class="lbl"><b>${b.name}<small>${b.n} ชั้น · ${b.rooms} ห้อง</small></b></div></div>`;
 });
-world.innerHTML = h; // ใส่ทั้งหมดลง DOM ครั้งเดียว (เร็วกว่าเพิ่มทีละชิ้น)
+// สิ่งปลูกสร้างอื่นๆ (แสดงอย่างเดียว คลิกไม่ได้)
+DECO.forEach((b) => {
+  h += `<div class="bld deco" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--fh:${b.fh}px;--c:${b.c};--n:1;--rot:${b.rot || 0}deg"><div class="shadow"></div><div class="floor" style="--i:0">${faces}</div>`;
+  if (b.label && b.name) h += `<div class="lbl"><b>${b.name}</b></div>`;
+  h += '</div>';
+});
+world.innerHTML = h;
 
 /* ---------- 2) กล้อง ----------
    V เก็บมุมมองและตำแหน่งเลื่อนปัจจุบัน
@@ -163,7 +181,7 @@ document.querySelector('.ctrl').addEventListener('click', (e) => {
 // คลิกที่ชั้นของอาคาร -> เปิดข้อมูลอาคาร/ชั้นนั้น (ถ้าลากเกิน 6px ถือว่าเป็นการลาก ไม่ใช่คลิก)
 stage.addEventListener('click', (e) => {
   if (moved > 6) return;
-  const f = e.target.closest('.floor');
+  const f = e.target.closest('.bld:not(.deco) .floor');
   if (f) open(f.dataset.b, +f.dataset.f);
 });
 
@@ -228,8 +246,8 @@ function render() {
     const r = b.floors[S.f][S.r.i],
       [tn, tr] = TEACH[r.t];
     panel.innerHTML =
-      `<button class="close" data-close>✕</button><button class="back" data-back>← ชั้น ${S.f + 1} · ${b.name}</button>
-    <h2>ห้อง ${r.code}</h2><div class="sub">${r.name} · ชั้น ${S.f + 1}</div>
+      `<button class="close" data-close>✕</button><button class="back" data-back>← ${FN(b, S.f)} · ${b.name}</button>
+    <h2>ห้อง ${r.code}</h2><div class="sub">${r.name} · ${FN(b, S.f)}</div>
     <div class="teacher"><div class="av">${tn.replace(/^(อ\.|นาย|นางสาว|นาง|พยาบาล)/, '').charAt(0)}</div><div><small>ผู้ประจำห้อง</small><b>${tn}</b><small>${tr}</small></div></div>
     <h3 style="margin:14px 0 4px;font-size:16px">📅 ตารางการใช้ห้อง/การสอน</h3>` +
       (r.sched.length
@@ -246,7 +264,8 @@ function render() {
     `<button class="close" data-close>✕</button><button class="back" data-all>← ทุกอาคาร</button>
   <h2>${b.name}</h2><div class="sub">${b.en}</div>
   <div class="chips"><span class="chip"><b>${b.n}</b> ชั้น</span><span class="chip"><b>${b.rooms}</b> ห้อง</span></div>
-  <div class="tabs">${b.floors.map((f, i) => `<button data-f="${i}" class="${i == S.f ? 'on' : ''}">ชั้น ${i + 1}<small>${f.length} ห้อง</small></button>`).join('')}</div>` +
+  <div class="tabs">${b.floors.map((f, i) => `<button data-f="${i}" class="${i == S.f ? 'on' : ''}">${FN(b, i)}<small>${f.length} ห้อง</small></button>`).join('')}</div>
+  ${(b.facs && b.facs[S.f] ? b.facs[S.f] : []).map((x) => `<div class="fac">${x}</div>`).join('')}` +
     b.floors[S.f]
       .map(
         (r, i) =>
@@ -305,7 +324,7 @@ q.addEventListener('input', () => {
   );
   hits.slice(0, 7).forEach((h) => {
     const el = document.createElement('button');
-    el.innerHTML = `${h.b.name} · ห้อง ${h.r.code} ${h.r.name}<small>ชั้น ${h.f + 1} · ${TEACH[h.r.t][0]}</small>`;
+    el.innerHTML = `${h.b.name} · ห้อง ${h.r.code} ${h.r.name}<small>${FN(h.b, h.f)} · ${TEACH[h.r.t][0]}</small>`;
     el.onclick = () => {
       open(h.b.id, h.f, { i: h.i });
       res.innerHTML = '';
