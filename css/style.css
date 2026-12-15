@@ -19,11 +19,13 @@
   --ora: #ffb04a;
   --ink: #1b1030;
 }
+
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
+
 html,
 body {
   height: 100%;
@@ -32,6 +34,7 @@ body {
   background: var(--ink);
   color: #fff;
 }
+
 button {
   font: inherit;
   cursor: pointer;
@@ -58,9 +61,11 @@ button {
     #4b3f3f 100%
   );
 }
+
 #stage.drag {
   cursor: grabbing;
 }
+
 /* #world: ผืนแผนที่ขนาด 1200x900 หมุนด้วย rotateX + rotateZ แล้วย่อ/ขยายด้วย scale
    preserve-3d = ให้ลูกๆ คงตำแหน่งแกน Z (ความสูง) ไว้ ไม่ถูกแบนเป็น 2D
    left:calc(50% - 190px) = เลื่อนไปทางซ้ายเพื่อหลบแผงข้อมูลด้านขวา */
@@ -73,10 +78,13 @@ button {
   margin: -450px 0 0 -600px;
   transform-style: preserve-3d;
   transform: scale(var(--zoom)) rotateX(var(--rx)) rotateZ(var(--rz));
+  transition: left 0.35s;
 }
+
 #world > * {
   position: absolute;
 }
+
 /* พื้นดิน + ลายตาราง (linear-gradient 2 ชั้น) + ขอบหลายชั้นด้วย box-shadow */
 .ground {
   inset: 0;
@@ -91,6 +99,7 @@ button {
     0 0 0 20px #8d7a48,
     0 60px 120px rgba(0, 0, 0, 0.55);
 }
+
 /* ถนน: translateZ(1px) ยกให้อยู่เหนือพื้นนิดหน่อยกันภาพซ้อนทับกัน
    เส้นประกลางถนนวาดด้วย ::after + repeating-linear-gradient */
 .road {
@@ -98,12 +107,14 @@ button {
   transform: translateZ(1px);
   border-radius: 4px;
 }
+
 .road.h::after,
 .road.v::after {
   content: '';
   position: absolute;
   inset: 0;
 }
+
 .road.h::after {
   top: calc(50% - 2px);
   height: 4px;
@@ -113,22 +124,26 @@ button {
     transparent 22px 40px
   );
 }
+
 .road.v::after {
   left: calc(50% - 2px);
   width: 4px;
   background: repeating-linear-gradient(#ffd76a 0 22px, transparent 22px 40px);
 }
+
 .park {
   background: #8fb467;
   transform: translateZ(1px);
   border-radius: 18px;
 }
+
 .pond {
   background: radial-gradient(#6fd6e6, #2fa5bd);
   transform: translateZ(1.5px);
   border-radius: 50%;
   box-shadow: 0 0 0 6px #b7e1c0;
 }
+
 /* สนามกีฬา: ลายหญ้าสลับสี + เส้นกลางสนามด้วย ::after */
 .field {
   background: repeating-linear-gradient(
@@ -140,6 +155,7 @@ button {
   border: 4px solid #fff;
   border-radius: 6px;
 }
+
 .field::after {
   content: '';
   position: absolute;
@@ -148,6 +164,7 @@ button {
   bottom: 0;
   border-left: 3px solid #fff;
 }
+
 .gate {
   transform: translateZ(2px);
   font-weight: 800;
@@ -160,6 +177,7 @@ button {
   padding: 2px 14px;
   border-radius: 4px;
 }
+
 /* ต้นไม้: เป็น "billboard" คือหมุนชดเชย (ค่าติดลบ) ให้หันหน้าเข้าหากล้องเสมอ
    ไม่ว่าผู้ใช้จะหมุนแผนที่ไปทางไหน */
 .tree {
@@ -168,6 +186,7 @@ button {
   height: 0;
   transform: translateZ(8px) rotateZ(var(--r)) rotateX(calc(var(--rx) * -1));
 }
+
 .tree i {
   position: absolute;
   left: -12px;
@@ -178,6 +197,7 @@ button {
   background: radial-gradient(circle at 35% 30%, #6fae4a, #2f6b32);
   box-shadow: 0 6px 0 -2px #0002;
 }
+
 .tree i::after {
   content: '';
   position: absolute;
@@ -201,9 +221,11 @@ button {
   cursor: pointer;
   --gap: 0px;
 }
+
 .bld.sel {
   --gap: 30px;
 }
+
 .shadow {
   position: absolute;
   inset: -6px -10px -10px -6px;
@@ -212,6 +234,7 @@ button {
   transform: translateZ(1.2px);
   border-radius: 8px;
 }
+
 /* .floor = 1 ชั้น ยกขึ้นตามเลขชั้น --i (ชั้น 0 อยู่ล่างสุด) + มี transition ให้เลื่อนนุ่มนวลตอนแยกชั้น */
 .floor {
   position: absolute;
@@ -220,6 +243,7 @@ button {
   transform: translateZ(calc(var(--i) * (var(--fh) + var(--gap))));
   transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
 /* .face = หน้าของกล่อง; backface-visibility:hidden = ซ่อนด้านหลังของหน้า */
 .face {
   position: absolute;
@@ -231,6 +255,7 @@ button {
     filter 0.25s,
     opacity 0.3s;
 }
+
 /* หลังคา: ยกขึ้นเท่าความสูงชั้น + ทับสีขาวโปร่งให้สว่างกว่าผนัง */
 .top {
   width: var(--w);
@@ -242,6 +267,7 @@ button {
   );
   box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.18);
 }
+
 /* ผนัง: --g คือลายหน้าต่าง (conic-gradient ทำเป็นตารางเล็กๆ ซ้ำทุก 22px) */
 .side {
   --g: conic-gradient(
@@ -250,16 +276,19 @@ button {
     rgba(255, 255, 255, 0.3) 0
   );
 }
+
 .s,
 .n {
   width: var(--w);
   height: var(--fh);
 }
+
 .e,
 .wst {
   width: var(--fh);
   height: var(--d);
 }
+
 /* ผนังแต่ละด้านคือแผ่นแบนที่ "พับ" 90° รอบขอบของมัน (transform-origin)
    s=ใต้ n=เหนือ e=ตะวันออก wst=ตะวันตก; --sh = ความเข้มเงา (ด้านตะวันออก/ตก มืดกว่า ให้ดูมีมิติ) */
 .s {
@@ -268,23 +297,27 @@ button {
   transform: rotateX(-90deg);
   --sh: rgba(0, 0, 0, 0.2);
 }
+
 .n {
   top: 0;
   transform-origin: top;
   transform: rotateX(90deg);
   --sh: rgba(0, 0, 0, 0.2);
 }
+
 .e {
   left: calc(var(--w) - var(--fh));
   transform-origin: right;
   transform: rotateY(90deg);
   --sh: rgba(0, 0, 0, 0.38);
 }
+
 .wst {
   transform-origin: left;
   transform: rotateY(-90deg);
   --sh: rgba(0, 0, 0, 0.38);
 }
+
 .side {
   background-image: linear-gradient(var(--sh), var(--sh)), var(--g);
   background-size:
@@ -292,13 +325,16 @@ button {
     22px 22px;
   box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
 }
+
 /* เอฟเฟกต์ hover: อาคารสว่างขึ้น / ชั้นที่เลือก (.act) สว่างและหลังคาเป็นสีเหลืองทอง */
 .bld:hover .face {
   filter: brightness(1.18);
 }
+
 .floor.act .face {
   filter: brightness(1.32) saturate(1.3);
 }
+
 .floor.act .top {
   background-image: linear-gradient(
     rgba(255, 214, 90, 0.55),
@@ -306,6 +342,7 @@ button {
   );
   box-shadow: inset 0 0 0 4px #ffd35a;
 }
+
 /* โหมด focus: เมื่อเลือกอาคารหนึ่ง อาคารอื่นจางลง */
 #world.focus .bld:not(.sel) .face {
   opacity: 0.35;
@@ -329,6 +366,7 @@ button {
     translateZ(170px);
   transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
 .lbl b {
   position: absolute;
   left: 0;
@@ -344,6 +382,7 @@ button {
   border: 3px solid var(--pink);
   box-shadow: 0 6px 0 -1px #0004;
 }
+
 .lbl b::after {
   content: '';
   position: absolute;
@@ -353,6 +392,7 @@ button {
   border: 6px solid transparent;
   border-top-color: var(--pink);
 }
+
 .lbl small {
   display: block;
   font-weight: 400;
@@ -361,6 +401,7 @@ button {
   text-align: center;
   line-height: 1;
 }
+
 #world.focus .bld:not(.sel) .lbl {
   opacity: 0.4;
 }
@@ -370,11 +411,13 @@ button {
   position: fixed;
   z-index: 5;
 }
+
 .title {
   left: 24px;
   top: 18px;
   max-width: 350px;
 }
+
 .title small {
   display: block;
   margin-bottom: 6px;
@@ -383,20 +426,31 @@ button {
   opacity: 0.85;
   font-weight: 600;
 }
-/* โลโก้โรงเรียนข้างชื่อ */
-#logo {
+
+/* ลิงก์โลโก้โรงเรียนข้างชื่อ */
+.logo-link {
+  position: relative;
+  z-index: 2;
   float: left;
-  width: 200px;
-  height: 200px;
+  display: inline-block;
   margin-right: 12px;
+  cursor: pointer;
+}
+
+#logo {
+  display: block;
+  width: 76px;
+  height: 76px;
   object-fit: contain;
   filter: drop-shadow(0 4px 12px rgba(255, 61, 129, 0.45));
   transition: transform 0.25s ease, filter 0.25s ease;
 }
-#logo:hover {
+
+.logo-link:hover #logo {
   transform: scale(1.06);
   filter: drop-shadow(0 8px 18px rgba(255, 77, 148, 0.65));
 }
+
 /* ชื่อโรงเรียน: ตัวอักษรไล่สีด้วย background-clip:text */
 .title h1 {
   font-style: italic;
@@ -410,15 +464,18 @@ button {
   color: transparent;
   filter: drop-shadow(0 3px 0 rgba(91, 26, 122, 0.8));
 }
+
 .title h1 span {
   display: block;
 }
+
 /* ช่องค้นหา + กล่องผลลัพธ์ (#res) */
 .search {
   clear: both;
   position: relative;
   padding-top: 12px;
 }
+
 .search input {
   width: 100%;
   padding: 10px 16px;
@@ -430,9 +487,11 @@ button {
   backdrop-filter: blur(8px);
   outline: 0;
 }
+
 .search input:focus {
   border-color: var(--ora);
 }
+
 #res {
   position: absolute;
   left: 0;
@@ -442,6 +501,7 @@ button {
   border-radius: 14px;
   overflow: hidden;
 }
+
 #res button {
   display: block;
   width: 100%;
@@ -450,14 +510,17 @@ button {
   border-bottom: 1px solid #fff2;
   font-size: 14px;
 }
+
 #res button:hover {
   background: var(--pink);
 }
+
 #res small {
   opacity: 0.7;
   display: block;
   font-size: 12px;
 }
+
 /* ปุ่มควบคุมกล้อง (ซูม/หมุน/รีเซ็ต) มุมซ้ายล่าง */
 .ctrl {
   left: 24px;
@@ -466,6 +529,7 @@ button {
   flex-direction: column;
   gap: 8px;
 }
+
 .ctrl button {
   width: 42px;
   height: 42px;
@@ -475,9 +539,11 @@ button {
   font-size: 20px;
   backdrop-filter: blur(8px);
 }
+
 .ctrl button:hover {
   background: var(--pink);
 }
+
 .hint {
   left: 24px;
   bottom: 18px;
@@ -504,30 +570,36 @@ button {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(14px);
 }
+
 #panel::-webkit-scrollbar {
   width: 6px;
 }
+
 #panel::-webkit-scrollbar-thumb {
   background: #fff4;
   border-radius: 9px;
 }
+
 #panel h2 {
   font-style: italic;
   font-weight: 800;
   font-size: 26px;
   line-height: 1.1;
 }
+
 #panel .sub {
   opacity: 0.7;
   font-size: 13px;
   margin: 2px 0 12px;
 }
+
 .chips {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   margin: 10px 0 14px;
 }
+
 .chip {
   background: #fff1;
   border: 1px solid #fff3;
@@ -535,9 +607,11 @@ button {
   padding: 3px 12px;
   font-size: 13px;
 }
+
 .chip b {
   color: var(--ora);
 }
+
 /* แท็บเลือกชั้น (.on = แท็บที่เลือกอยู่) */
 .tabs {
   display: flex;
@@ -545,6 +619,7 @@ button {
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
+
 .tabs button {
   padding: 6px 14px;
   border-radius: 10px;
@@ -552,17 +627,20 @@ button {
   border: 1px solid #fff3;
   font-weight: 600;
 }
+
 .tabs button.on {
   background: linear-gradient(135deg, var(--pink), var(--ora));
   border-color: transparent;
   color: #1b1030;
 }
+
 .tabs small {
   display: block;
   font-weight: 400;
   font-size: 10px;
   opacity: 0.8;
 }
+
 /* การ์ดห้อง */
 .room {
   display: flex;
@@ -576,10 +654,12 @@ button {
   border: 1px solid #fff2;
   margin-bottom: 8px;
 }
+
 .room:hover {
   background: #ff3d8133;
   border-color: var(--pink);
 }
+
 .room .code {
   min-width: 46px;
   text-align: center;
@@ -588,16 +668,19 @@ button {
   font-size: 18px;
   color: var(--ora);
 }
+
 .room div {
   flex: 1;
   font-size: 14px;
   line-height: 1.3;
 }
+
 .room small {
   opacity: 0.7;
   display: block;
   font-size: 12px;
 }
+
 .back {
   margin-bottom: 12px;
   padding: 5px 14px;
@@ -605,9 +688,11 @@ button {
   background: #fff2;
   font-size: 13px;
 }
+
 .back:hover {
   background: var(--pink);
 }
+
 .close {
   float: right;
   width: 32px;
@@ -616,9 +701,11 @@ button {
   background: #fff2;
   font-size: 16px;
 }
+
 .close:hover {
   background: var(--pink);
 }
+
 /* การ์ดอาจารย์ผู้ประจำห้อง (.av = วงกลมตัวอักษรแรกของชื่อ) */
 .teacher {
   display: flex;
@@ -629,6 +716,7 @@ button {
   padding: 12px;
   margin: 12px 0;
 }
+
 .teacher .av {
   width: 46px;
   height: 46px;
@@ -640,11 +728,13 @@ button {
   font-size: 22px;
   font-weight: 800;
 }
+
 .teacher small {
   display: block;
   opacity: 0.8;
   font-size: 12px;
 }
+
 /* ตารางรายวัน; .today จะแสดงป้าย "• วันนี้" ผ่าน ::after */
 .day {
   display: flex;
@@ -653,33 +743,40 @@ button {
   border-bottom: 1px dashed #fff3;
   font-size: 14px;
 }
+
 .day > b {
   min-width: 62px;
   color: var(--ora);
 }
+
 .day.today > b::after {
   content: ' • วันนี้';
   color: #7dffb0;
   font-size: 11px;
 }
+
 .day em {
   font-style: normal;
   opacity: 0.45;
 }
+
 .slot {
   margin-bottom: 4px;
 }
+
 .slot small {
   display: block;
   opacity: 0.7;
   font-size: 12px;
 }
+
 .note {
   margin-top: 14px;
   font-size: 11px;
   opacity: 0.55;
   line-height: 1.4;
 }
+
 /* รายการอาคารในหน้าภาพรวม */
 .bl {
   display: flex;
@@ -693,10 +790,12 @@ button {
   margin-bottom: 8px;
   text-align: left;
 }
+
 .bl:hover {
   border-color: var(--pink);
   background: #ff3d8122;
 }
+
 .bl i {
   width: 14px;
   height: 14px;
@@ -705,31 +804,40 @@ button {
   margin-right: 10px;
   vertical-align: -1px;
 }
+
 .bl small {
   opacity: 0.7;
 }
 
 /* ---------- Responsive (มือถือ ≤760px) ----------
-   แผงข้อมูลย้ายไปอยู่ด้านล่างเป็น bottom sheet สูง 48% ของจอ, แผนที่ขยับขึ้นไปอยู่กลางจอด้านบน */
+   แผงข้อมูลย้ายไปอยู่ด้านล่างเป็น bottom sheet สูงสูงสุด 48% ของจอ, แผนที่ขยับขึ้นไปอยู่กลางจอด้านบน */
 @media (max-width: 760px) {
   #world {
     left: 50%;
     top: 38%;
   }
+
+  .logo-link {
+    margin-right: 8px;
+  }
+
   #logo {
     width: 48px;
     height: 48px;
-    margin-right: 8px;
   }
+
   .title h1 {
     font-size: 24px;
   }
+
   .title {
     max-width: 250px;
   }
+
   .hint {
     display: none;
   }
+
   #panel {
     top: auto;
     left: 10px;
@@ -737,8 +845,10 @@ button {
     bottom: 10px;
     width: auto;
     max-width: none;
-    height: 48vh;
+    height: auto;
+    max-height: 48vh;
   }
+
   .ctrl {
     bottom: calc(48vh + 20px);
     flex-direction: row;
@@ -758,6 +868,7 @@ button {
   border: 2px solid #fff4;
   backdrop-filter: blur(8px);
 }
+
 .dock button {
   padding: 6px 14px;
   border-radius: 99px;
@@ -765,12 +876,14 @@ button {
   opacity: 0.6;
   background: #fff1;
 }
+
 .dock button.on {
   opacity: 1;
   background: linear-gradient(135deg, var(--pink), var(--ora));
   color: #1b1030;
   font-weight: 600;
 }
+
 .dock #dk-all {
   opacity: 1;
   background: #fff2;
@@ -778,6 +891,7 @@ button {
   font-size: 16px;
   padding: 4px 12px;
 }
+
 /* คลาส hide-* ที่ <body> ถูกเติมโดย JS: เลื่อน/จางองค์ประกอบนั้นออกจากจอ
    hide-all = ซ่อนทุกอย่างเหลือแต่ปุ่ม ☰ (ใช้ดูแผนที่เต็มจอ) */
 .title,
@@ -788,41 +902,57 @@ button {
     transform 0.35s,
     opacity 0.35s;
 }
+
 body.hide-title .title {
   transform: translateY(-140%);
   opacity: 0;
   pointer-events: none;
 }
+
 body.hide-ctrl .ctrl,
 body.hide-ctrl .hint {
   transform: translateX(-160%);
   opacity: 0;
   pointer-events: none;
 }
+
 body.hide-panel #panel {
   transform: translateX(115%);
   opacity: 0;
   pointer-events: none;
 }
+
 body.hide-panel #world {
   left: 50%;
 }
-#world {
-  transition: left 0.35s;
-}
-body.hide-all .title,
-body.hide-all .ctrl,
-body.hide-all .hint,
-body.hide-all #panel {
+
+body.hide-all .title {
+  transform: translateY(-140%);
   opacity: 0;
   pointer-events: none;
 }
+
+body.hide-all .ctrl,
+body.hide-all .hint {
+  transform: translateX(-160%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.hide-all #panel {
+  transform: translateX(115%);
+  opacity: 0;
+  pointer-events: none;
+}
+
 body.hide-all .dock button:not(#dk-all) {
   display: none;
 }
+
 body.hide-all #world {
   left: 50%;
 }
+
 @media (max-width: 760px) {
   .dock {
     bottom: auto;
@@ -831,6 +961,7 @@ body.hide-all #world {
     right: 10px;
     transform: none;
   }
+
   .dock button:not(#dk-all) {
     padding: 5px 8px;
     font-size: 11px;
