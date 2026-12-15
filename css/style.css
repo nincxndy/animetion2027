@@ -386,8 +386,8 @@ button {
 /* โลโก้โรงเรียนข้างชื่อ */
 #logo {
   float: left;
-  width: 64px;
-  height: 128px;
+  width: 200px;
+  height: 200px;
   margin-right: 12px;
   object-fit: contain;
   filter: drop-shadow(0 4px 12px rgba(255, 61, 129, 0.45));
