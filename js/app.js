@@ -114,7 +114,18 @@ DECO.forEach((b) => {
   let roofHtml = '';
   if (b.roof === 'carport' || b.roof === 'canopy')
     roofHtml = `<div class="carport-roof" style="--rh:${b.roofH || b.fh}px"></div>`;
-  if (b.roof === 'gable') {
+  if (b.roof === 'gable' && b.ridge === 'y') {
+    // หลังคาจั่วหมุน 90° (สันหลังคาขนานแกน y)
+    const half = b.w / 2,
+      rise = b.w * 0.3,
+      L = Math.hypot(half, rise),
+      th = (Math.atan2(rise, half) * 180) / Math.PI,
+      // ขนาดและลายกระเบื้องหมุนตามสันหลังคา (ทับค่าใน .gable)
+      base = `top:-2px;height:${b.d + 4}px;width:${L}px;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 7px)`;
+    roofHtml =
+      `<div class="gable" style="${base};left:0;transform-origin:left;transform:translateZ(${b.fh}px) rotateY(${-th}deg)"></div>` +
+      `<div class="gable b" style="${base};left:${b.w - L}px;transform-origin:right;transform:translateZ(${b.fh}px) rotateY(${th}deg)"></div>`;
+  } else if (b.roof === 'gable') {
     // หลังคาจั่ว 2 ด้าน (สันหลังคาขนานแกน x)
     const half = b.d / 2,
       rise = b.d * 0.3,
@@ -124,7 +135,7 @@ DECO.forEach((b) => {
       `<div class="gable" style="top:0;height:${L}px;transform-origin:top;transform:translateZ(${b.fh}px) rotateX(${th}deg)"></div>` +
       `<div class="gable b" style="top:${b.d - L}px;height:${L}px;transform-origin:bottom;transform:translateZ(${b.fh}px) rotateX(${-th}deg)"></div>`;
   }
-  h += `<div class="bld deco${b.roof === 'carport' ? ' carport-item' : ''}${b.roof === 'canopy' ? ' canopy-item' : ''}" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--fh:${b.fh}px;--c:${b.c};--n:1;--rot:${b.rot || 0}deg"><div class="shadow"></div><div class="floor" style="--i:0">${faces}</div>${roofHtml}`;
+  h += `<div class="bld deco${b.roof === 'carport' ? ' carport-item' : ''}${b.roof === 'canopy' ? ' canopy-item' : ''}" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--fh:${b.fh}px;--c:${b.c};--n:1;--rot:${b.rot || 0}deg${b.roofColor ? `;--roof:${b.roofColor}` : ''}"><div class="shadow"></div><div class="floor" style="--i:0">${faces}</div>${roofHtml}`;
   if (b.label && b.name) h += `<div class="lbl"><b>${b.name}</b></div>`;
   h += '</div>';
 });
