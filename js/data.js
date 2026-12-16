@@ -341,7 +341,7 @@ const DECO = [
     name: "",
     ...P(517, 1031, 100, 42),
     fh: 26,
-    c: "#ffd84a",
+    c: "#8d8d8d",
     rot: 32,
     roof: "carport",
   },
