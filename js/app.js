@@ -111,7 +111,20 @@ DECO.forEach((b) => {
     return;
   }
 
-  h += `<div class="bld deco" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--fh:${b.fh}px;--c:${b.c};--n:1;--rot:${b.rot || 0}deg"><div class="shadow"></div><div class="floor" style="--i:0">${faces}</div>`;
+  let roofHtml = '';
+  if (b.roof === 'carport' || b.roof === 'canopy')
+    roofHtml = `<div class="carport-roof" style="--rh:${b.roofH || b.fh}px"></div>`;
+  if (b.roof === 'gable') {
+    // หลังคาจั่ว 2 ด้าน (สันหลังคาขนานแกน x)
+    const half = b.d / 2,
+      rise = b.d * 0.3,
+      L = Math.hypot(half, rise),
+      th = (Math.atan2(rise, half) * 180) / Math.PI;
+    roofHtml =
+      `<div class="gable" style="top:0;height:${L}px;transform-origin:top;transform:translateZ(${b.fh}px) rotateX(${th}deg)"></div>` +
+      `<div class="gable b" style="top:${b.d - L}px;height:${L}px;transform-origin:bottom;transform:translateZ(${b.fh}px) rotateX(${-th}deg)"></div>`;
+  }
+  h += `<div class="bld deco${b.roof === 'carport' ? ' carport-item' : ''}${b.roof === 'canopy' ? ' canopy-item' : ''}" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--fh:${b.fh}px;--c:${b.c};--n:1;--rot:${b.rot || 0}deg"><div class="shadow"></div><div class="floor" style="--i:0">${faces}</div>${roofHtml}`;
   if (b.label && b.name) h += `<div class="lbl"><b>${b.name}</b></div>`;
   h += '</div>';
 });
@@ -119,9 +132,9 @@ world.innerHTML = h;
 
 /* ---------- 2) กล้อง ----------
    V เก็บมุมมองและตำแหน่งเลื่อนปัจจุบัน
-   - ลากซ้าย (ปุ่ม 0 หรือ 1 นิ้ว): เลื่อนแผนที่ (px, py)
-   - ลากขวา (ปุ่ม 2) หรือกด Shift + ลาก: หมุนมุมกล้อง (rz, rx)
-   - ล้อเมาส์: ซูมเข้า/ออก (z) */
+- ลากซ้าย (ปุ่ม 0 หรือ 1 นิ้ว): เลื่อนแผนที่ (px, py)
+- ลากขวา (ปุ่ม 2) หรือกด Shift + ลาก: หมุนมุมกล้อง (rz, rx)
+- ล้อเมาส์: ซูมเข้า/ออก (z) */
 const V = { rx: 58, rz: -90, z: 0.72, px: 0, py: 0 },
   stage = $('#stage'),
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -133,6 +146,7 @@ const apply = () => {
   s.setProperty('--rz', V.rz + 'deg');
   s.setProperty('--zoom', V.z);
   cmp.style.transform = `rotate(${V.rz}deg)`;
+  cmp.style.setProperty('--cr', V.rz + 'deg'); // ใช้หมุนตัวอักษรกลับ ให้ตั้งตรงเสมอ
   world.style.transform = `translate3d(${V.px}px, ${V.py}px, 0) scale(${V.z}) rotateX(${V.rx}deg) rotateZ(${V.rz}deg)`;
 };
 
@@ -253,16 +267,6 @@ function sync() {
 const NOTE =
   '<p class="note">* ข้อมูลห้อง อาจารย์ และตารางสอนเป็นข้อมูลตัวอย่าง แก้ไขให้ตรงกับของจริงได้ในไฟล์ data.js (ส่วน TEACH และ B)</p>';
 // render(): วาด HTML ของแผงตาม S (ไม่มีอาคาร=ภาพรวม / มีห้อง=รายละเอียด / อื่นๆ=รายการห้อง)
-
-function close() {
-  S = { b: null, f: 0, r: null };
-  sync();
-  render();
-  document.body.classList.add('hide-panel');
-  document.querySelector('[data-t=panel]')?.classList.remove('on');
-  document.querySelector('[data-t=panel]')?.classList.add('on');
-}
-
 function render() {
   if (!S.b) {
     // (ก) ภาพรวม
@@ -384,10 +388,10 @@ dk.addEventListener('click', (e) => {
   if (!t) return;
   if (t.id == 'dk-all') {
     B_.classList.toggle('hide-all');
-    B_.classList.remove('hide-title'); // ป้องกันไม่ให้ชื่อและโลโก้ถูกซ่อน
+    B_.classList.remove('hide-title');
     return;
   }
-  if (t.dataset.t === 'title') return; // ไม่ทำงานหากกดปุ่มซ่อนชื่อ/โลโก้
+  if (t.dataset.t === 'title') return;
 
   B_.classList.toggle('hide-' + t.dataset.t);
   t.classList.toggle('on', !B_.classList.contains('hide-' + t.dataset.t));
@@ -396,11 +400,12 @@ addEventListener('keydown', (e) => {
   if (e.key == 'h' || e.key == ' ้') {
     if (document.activeElement.id != 'q') {
       B_.classList.toggle('hide-all');
-      B_.classList.remove('hide-title'); // ป้องกันไม่ให้ชื่อและโลโก้ถูกซ่อน
+      B_.classList.remove('hide-title');
     }
   }
 });
 dk.addEventListener('pointerdown', (e) => e.stopPropagation());
+
 /* ---------- เริ่มต้น ---------- */
 apply();
 render();

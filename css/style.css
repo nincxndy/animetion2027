@@ -185,6 +185,36 @@ button {
   background: #6b4a2a;
 }
 
+/* ---------- หลังคาโรงรถ ---------- */
+.carport-item .floor .side {
+  opacity: 0.3; /* ผนังโปร่ง ให้เห็นเป็นหลังคาตั้งบนเสา */
+}
+
+.carport-item .floor .top {
+  opacity: 0.25; /* ลดความทึบของแผ่นปิดบนสุดของกล่องฐาน เพื่อโชว์หลังคาจริง */
+}
+
+.carport-roof {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: calc(var(--w) + 8px);
+  height: calc(var(--d) + 8px);
+  transform: translateZ(calc(var(--rh, var(--fh)) + 4px)) rotateX(8deg);
+  transform-origin: center top;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.14) 0 6px,
+      rgba(0, 0, 0, 0.14) 6px 12px
+    ),
+    linear-gradient(135deg, #475569, #1e293b);
+  border: 2px solid #94a3b8;
+  border-radius: 4px;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
 /* ---------- อาคาร (building) ---------- */
 .bld {
   left: var(--x);
@@ -1114,6 +1144,7 @@ body.hide-all #world {
   font-weight: 800;
   width: 20px;
   text-align: center;
+  transform: rotate(calc(var(--cr, 0deg) * -1)); /* หมุนตัวอักษรชดเชย ให้อ่านได้ตรงเสมอ */
 }
 
 #cmp .cn {
@@ -1164,4 +1195,23 @@ body.hide-ctrl .compass,
 body.hide-all .compass {
   opacity: 0;
   transition: opacity 0.35s;
+}
+/* ---------- หลังคาลานจอดมอเตอร์ไซค์ (โปร่งแสงให้เห็นรถข้างใน) ---------- */
+.canopy-item .carport-roof {
+  opacity: 0.6;
+}
+
+/* ---------- หลังคาจั่วบ้านพักครู ---------- */
+.gable {
+  position: absolute;
+  left: -2px;
+  width: calc(var(--w) + 4px);
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 7px),
+    #b4533a;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.gable.b {
+  filter: brightness(0.78);
 }
