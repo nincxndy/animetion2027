@@ -322,8 +322,12 @@ panel.addEventListener('click', (e) => {
   if (!t) return;
   if (t.dataset.open)
     open(t.dataset.open); // เลือกอาคาร
-  else if ('close' in t.dataset || 'all' in t.dataset)
-    close(); // ปิด / กลับทุกอาคาร
+  else if ('close' in t.dataset) {
+    close(); // ✕ = ล้างที่เลือก แล้วซ่อนแผง (เปิดใหม่ได้จากปุ่ม "แผงข้อมูล" หรือคลิกอาคาร)
+    document.body.classList.add('hide-panel');
+    document.querySelector('[data-t=panel]').classList.remove('on');
+  } else if ('all' in t.dataset)
+    close(); // กลับทุกอาคาร
   else if ('back' in t.dataset) {
     S.r = null;
     render();
