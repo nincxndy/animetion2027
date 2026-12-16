@@ -318,11 +318,10 @@ const DECO = [
     c: "#9fdc7a",
     label: 1,
   },
-  { name: "โดม 3", arch: 1, ...P(163, 735, 92, 25), fh: 16, c: "#7fc8ee", label: 1 },
-  { name: "โดม 2", arch: 1, ...P(274, 742, 68, 22), fh: 16, c: "#7fc8ee", label: 1 },
-  { name: "โดม 1", arch: 1, ...P(353, 745, 90, 25), fh: 16, c: "#7fc8ee", label: 1 },
-  { name: "โดมที่นั่ง", arch: 1, ...P(450, 782, 36, 42), fh: 16, c: "#d8d8d8" },
-  {
+  { name: "โดม 3", arch: 1, ...P(163, 735, 90, 25), fh: 16, c: "#7fc8ee", label: 1 },
+  { name: "โดม 2", arch: 1, ...P(274, 735, 70, 25), fh: 16, c: "#7fc8ee", label: 1 },
+  { name: "โดม 1", arch: 1, ...P(353, 735, 90, 25), fh: 16, c: "#7fc8ee", label: 1 },
+    {
     name: "โรงรถ",
     ...P(739, 790, 65, 35),
     fh: 26,
@@ -463,3 +462,61 @@ B.forEach((b) => {
 });
 /* ชื่อชั้น: ใช้ b.fn ถ้ามี ไม่งั้น "ชั้น N" */
 const FN = (b, i) => (b.fn && b.fn[i]) || "ชั้น " + (i + 1);
+/* ---------- โดมที่นั่ง (ตามรูป): พื้นไม้ + เสาขาว + หลังคาเทาขอบส้ม + โต๊ะหินอ่อน 4 ที่นั่ง ----------
+   ประกอบจากกล่องหลายชิ้น (z = ยกสูงจากพื้น, cls = คลาสสไตล์, noshadow = ไม่มีเงา) */
+(() => {
+  const g = P(450, 782, 46, 54),
+    cx = g.x + g.w / 2,
+    cy = g.y + g.d / 2,
+    add = (o) => DECO.push({ name: "", fh: 1, c: "#ffffff", noshadow: 1, ...o });
+  // พื้นไม้ (ป้ายชื่ออยู่ที่ชิ้นนี้)
+  add({ name: "โดมที่นั่ง", label: 1, x: g.x, y: g.y, w: g.w, d: g.d, fh: 3, c: "#8a5a3a", cls: "deck-item", noshadow: 0 });
+  // เสาขาว 4 ต้น
+  [[1, 1], [g.w - 4, 1], [1, g.d - 4], [g.w - 4, g.d - 4]].forEach(([dx, dy]) =>
+    add({ x: g.x + dx, y: g.y + dy, w: 3, d: 3, fh: 28, z: 3 }));
+  // หลังคาเมทัลชีท
+  add({ x: g.x - 2, y: g.y - 2, w: g.w + 4, d: g.d + 4, fh: 1, c: "#dccb98", roof: "carport", roofH: 31, roofColor: "#aab2bd", cls: "gz-roof" });
+  // โต๊ะหินอ่อน: ขาตั้ง + แผ่นท็อป
+  add({ x: Math.round(cx - 2.5), y: Math.round(cy - 2.5), w: 5, d: 5, fh: 8, z: 3, c: "#e5e7eb", cls: "marble-item" });
+  add({ x: Math.round(cx - 7), y: Math.round(cy - 7), w: 14, d: 14, fh: 3, z: 11, c: "#f4f4f8", cls: "marble-item" });
+  // เก้าอี้หินอ่อน 4 ตัว (เหนือ/ใต้/ตะวันตก/ตะวันออก)
+  [[-3.5, -16], [-3.5, 9], [-16, -3.5], [9, -3.5]].forEach(([dx, dy]) =>
+    add({ x: Math.round(cx + dx), y: Math.round(cy + dy), w: 7, d: 7, fh: 6, z: 3, c: "#eceef3", cls: "marble-item" }));
+})();
+/* ---------- ที่นั่งในโดม 1-3: ชุดโต๊ะหินล้าง/หินขัด + ม้านั่ง 4 ตัว (ตามรูป) ----------
+   วางเป็นชุดๆ ตามความยาวโดม (ชุดละ ~22px) แก้ระยะห่างที่ตัวหาร 22 */
+(() => {
+  const SZ = 9, BD = 3, GAP = 1; // โต๊ะ 9x9, ม้านั่งลึก 3, เว้นช่อง 1
+  const add = (o) => DECO.push({ name: "", fh: 1, c: "#e4e6e3", noshadow: 1, cls: "concrete-item", ...o });
+  const bench = (x, y, long, alongX) => {
+    // ม้านั่ง = ขา 2 ข้าง + แผ่นนั่ง
+    const lw = 2;
+    if (alongX) {
+      add({ x, y, w: lw, d: BD, fh: 3, z: 2 });
+      add({ x: x + long - lw, y, w: lw, d: BD, fh: 3, z: 2 });
+      add({ x, y, w: long, d: BD, fh: 2, z: 5 });
+    } else {
+      add({ x, y, w: BD, d: lw, fh: 3, z: 2 });
+      add({ x, y: y + long - lw, w: BD, d: lw, fh: 3, z: 2 });
+      add({ x, y, w: BD, d: long, fh: 2, z: 5 });
+    }
+  };
+  ["โดม 1", "โดม 2", "โดม 3"].forEach((nm) => {
+    const D = DECO.find((d) => d.name === nm && d.arch);
+    const L = Math.max(D.w, D.d), horiz = D.w >= D.d;
+    const n = Math.max(1, Math.floor(L / 15));
+    for (let k = 0; k < n; k++) {
+      const c = L * (k + 0.5) / n;
+      const cx = Math.round(horiz ? D.x + c : D.x + D.w / 2),
+        cy = Math.round(horiz ? D.y + D.d / 2 : D.y + c),
+        h = SZ / 2;
+      add({ x: cx - 2, y: cy - 2, w: 4, d: 4, fh: 6, z: 2, c: "#d6d9d5" });             // ฐานโต๊ะ
+      add({ x: Math.round(cx - h), y: Math.round(cy - h), w: SZ, d: SZ, fh: 2, z: 8, c: "#eef0ee" }); // แผ่นท็อป
+      const o = h + GAP;
+      bench(Math.round(cx - h), Math.round(cy - o - BD), SZ, true);   // เหนือ
+      bench(Math.round(cx - h), Math.round(cy + o), SZ, true);        // ใต้
+      bench(Math.round(cx - o - BD), Math.round(cy - h), SZ, false);  // ตะวันตก
+      bench(Math.round(cx + o), Math.round(cy - h), SZ, false);       // ตะวันออก
+    }
+  });
+})();

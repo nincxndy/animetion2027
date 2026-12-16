@@ -181,7 +181,7 @@ DECO.forEach((b) => {
       `<div class="gable" style="top:0;height:${L}px;transform-origin:top;transform:translateZ(${b.fh}px) rotateX(${th}deg)"></div>` +
       `<div class="gable b" style="top:${b.d - L}px;height:${L}px;transform-origin:bottom;transform:translateZ(${b.fh}px) rotateX(${-th}deg)"></div>`;
   }
-  h += `<div class="bld deco${b.roof === 'carport' ? ' carport-item' : ''}${b.roof === 'canopy' ? ' canopy-item' : ''}" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--fh:${b.fh}px;--c:${b.c};--n:1;--rot:${b.rot || 0}deg${b.roofColor ? `;--roof:${b.roofColor}` : ''}"><div class="shadow"></div><div class="floor" style="--i:0">${faces}</div>${roofHtml}`;
+  h += `<div class="bld deco${b.roof === 'carport' ? ' carport-item' : ''}${b.roof === 'canopy' ? ' canopy-item' : ''}${b.cls ? ' ' + b.cls : ''}" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--fh:${b.fh}px;--c:${b.c};--n:1;--rot:${b.rot || 0}deg${b.roofColor ? `;--roof:${b.roofColor}` : ''}${b.z ? `;transform:translateZ(${b.z}px) rotateZ(${b.rot || 0}deg)` : ''}">${b.noshadow ? '' : '<div class="shadow"></div>'}<div class="floor" style="--i:0">${faces}</div>${roofHtml}`;
   if (b.label && b.name) h += `<div class="lbl"><b>${b.name}</b></div>`;
   h += '</div>';
 });
@@ -189,10 +189,11 @@ world.innerHTML = h;
 
 /* ---------- 2) กล้อง ----------
    V เก็บมุมมองและตำแหน่งเลื่อนปัจจุบัน
-- ลากซ้าย (ปุ่ม 0 หรือ 1 นิ้ว): เลื่อนแผนที่ (px, py)
-- ลากขวา (ปุ่ม 2) หรือกด Shift + ลาก: หมุนมุมกล้อง (rz, rx)
-- ล้อเมาส์: ซูมเข้า/ออก (z) */
-const V = { rx: 58, rz: -90, z: 0.72, px: 0, py: 0 },
+   CAM_OVERVIEW = มุมภาพรวมเริ่มต้น, CAM_BUILDING = มุมกล้องแนวนอนเมื่อคลิกดูตึก */
+const CAM_OVERVIEW = { rx: 58, rz: -90, z: 0.72, px: 0, py: 0 },
+  CAM_BUILDING = { rx: 46, rz: -90, z: 1.05 };
+
+const V = { ...CAM_OVERVIEW },
   stage = $('#stage'),
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -206,6 +207,71 @@ const apply = () => {
   cmp.style.setProperty('--cr', V.rz + 'deg'); // ใช้หมุนตัวอักษรกลับ ให้ตั้งตรงเสมอ
   world.style.transform = `translate3d(${V.px}px, ${V.py}px, 0) scale(${V.z}) rotateX(${V.rx}deg) rotateZ(${V.rz}deg)`;
 };
+
+const getPanLimits = (z = V.z) => ({
+  limX: Math.max(1200, 1600 * z),
+  limY: Math.max(900, 1200 * z),
+});
+
+// หาจุดกึ่งกลางของ #world (อิงจากขนาด .ground ถ้ามี)
+function getWorldOrigin() {
+  const g = world.querySelector('.ground');
+  if (g) {
+    return {
+      ox: (g.offsetLeft || 0) + (g.offsetWidth || 1200) / 2,
+      oy: (g.offsetTop || 0) + (g.offsetHeight || 1000) / 2,
+    };
+  }
+  return { ox: 600, oy: 500 };
+}
+
+// คำนวณ px, py เพื่อดึงจุดโลก (wx, wy) มาอยู่กลางพื้นที่ว่างของหน้าจอ (ชดเชยแผงขวา)
+function focusWorldPoint(wx, wy, targetZ = V.z) {
+  const zVal = clamp(targetZ, 0.35, 20);
+  const { ox, oy } = getWorldOrigin();
+
+  // พิกัดเทียบกับจุดกึ่งกลางของ #world
+  const dxw = wx - ox;
+  const dyw = wy - oy;
+
+  const radZ = (V.rz * Math.PI) / 180;
+  const radX = (V.rx * Math.PI) / 180;
+
+  // หมุนรอบแกน Z แล้วฉายลงระนาบหน้าจอตามมุมก้ม rx
+  const rotX = dxw * Math.cos(radZ) - dyw * Math.sin(radZ);
+  const rotY = (dxw * Math.sin(radZ) + dyw * Math.cos(radZ)) * Math.cos(radX);
+
+  // เผื่อพื้นที่ด้านขวาที่แผงข้อมูล (#panel) กินไป เพื่อให้ตึกอยู่กลางพื้นที่ว่างด้านซ้าย
+  const panelEl = $('#panel');
+  const isPanelVisible =
+    panelEl &&
+    !document.body.classList.contains('hide-panel') &&
+    !document.body.classList.contains('hide-all');
+  const panelW = isPanelVisible ? panelEl.getBoundingClientRect().width || 380 : 0;
+  const screenShiftX = -(panelW * 0.5);
+
+  const { limX, limY } = getPanLimits(zVal);
+  V.z = zVal;
+  V.px = clamp(-rotX * V.z + screenShiftX, -limX, limX);
+  V.py = clamp(-rotY * V.z, -limY, limY);
+  apply();
+}
+
+// โฟกัสอาคารที่เลือก (ถ้ามี) หรือซูมเข้า/ออกรอบจุดกึ่งกลางปัจจุบัน
+function zoomToTarget(nextZ) {
+  const clampedZ = clamp(nextZ, 0.35, 20);
+  if (S.b) {
+    focusWorldPoint(S.b.x + S.b.w / 2, S.b.y + S.b.d / 2, clampedZ);
+    return;
+  }
+
+  const ratio = clampedZ / V.z;
+  const { limX, limY } = getPanLimits(clampedZ);
+  V.z = clampedZ;
+  V.px = clamp(V.px * ratio, -limX, limX);
+  V.py = clamp(V.py * ratio, -limY, limY);
+  apply();
+}
 
 let drag = null,
   moved = 0;
@@ -234,9 +300,14 @@ addEventListener('pointermove', (e) => {
   if (drag.mode === 'rotate') {
     V.rz -= dx * 0.35;
     V.rx = clamp(V.rx - dy * 0.25, 15, 80);
+    if (S.b) {
+      focusWorldPoint(S.b.x + S.b.w / 2, S.b.y + S.b.d / 2, V.z);
+      return;
+    }
   } else {
-    V.px = clamp(V.px + dx, -700, 700);
-    V.py = clamp(V.py + dy, -500, 500);
+    const { limX, limY } = getPanLimits(V.z);
+    V.px = clamp(V.px + dx, -limX, limX);
+    V.py = clamp(V.py + dy, -limY, limY);
   }
   apply();
 });
@@ -246,13 +317,13 @@ addEventListener('pointerup', () => {
   stage.classList.remove('drag');
 });
 
-// ล้อเมาส์ซูม จำกัด 0.35x–2x (passive:false เพื่อให้ preventDefault กันหน้าเลื่อนได้)
+// ล้อเมาส์ซูม จำกัด 0.35x–20x (passive:false เพื่อให้ preventDefault กันหน้าเลื่อนได้)
 stage.addEventListener(
   'wheel',
   (e) => {
     e.preventDefault();
-    V.z = clamp(V.z * (e.deltaY < 0 ? 1.08 : 0.926), 0.35, 2);
-    apply();
+    const factor = e.deltaY < 0 ? 1.08 : 0.926;
+    zoomToTarget(V.z * factor);
   },
   { passive: false },
 );
@@ -261,19 +332,23 @@ stage.addEventListener(
 document.querySelector('.ctrl').addEventListener('click', (e) => {
   const a = e.target.closest('button')?.dataset.a;
   if (!a) return;
-  if (a == 'in') V.z = clamp(V.z * 1.2, 0.35, 2);
-  if (a == 'out') V.z = clamp(V.z / 1.2, 0.35, 2);
-  if (a == 'rl') V.rz -= 30;
-  if (a == 'rr') V.rz += 30;
-  if (a == 'reset') {
-    V.rx = 58;
-    V.rz = -90;
-    V.z = 0.72;
-    V.px = 0;
-    V.py = 0;
-    close();
+  if (a == 'in') zoomToTarget(V.z * 1.2);
+  if (a == 'out') zoomToTarget(V.z / 1.2);
+  if (a == 'rl') {
+    V.rz -= 30;
+    if (S.b) focusWorldPoint(S.b.x + S.b.w / 2, S.b.y + S.b.d / 2, V.z);
+    else apply();
   }
-  apply();
+  if (a == 'rr') {
+    V.rz += 30;
+    if (S.b) focusWorldPoint(S.b.x + S.b.w / 2, S.b.y + S.b.d / 2, V.z);
+    else apply();
+  }
+  if (a == 'reset') {
+    Object.assign(V, CAM_OVERVIEW);
+    close();
+    apply();
+  }
 });
 
 // คลิกที่ชั้นของอาคาร -> เปิดข้อมูลอาคาร/ชั้นนั้น (ถ้าลากเกิน 6px ถือว่าเป็นการลาก ไม่ใช่คลิก)
@@ -292,15 +367,31 @@ addEventListener('keydown', (e) => {
    มี 3 หน้าจอของแผง: (ก) ภาพรวมโรงเรียน  (ข) รายการห้องในชั้น  (ค) รายละเอียดห้อง+ตาราง */
 let S = { b: null, f: 0, r: null };
 const today = (new Date().getDay() + 6) % 7; // แปลงวันของ JS (0=อาทิตย์) เป็น 0=จันทร์
+
 function open(id, f = 0, r = null) {
   document.body.classList.remove('hide-panel', 'hide-all'); // ถ้าแผงถูกซ่อนอยู่ ให้แสดงกลับมา
   document.querySelector('[data-t=panel]').classList.add('on');
   S = { b: B.find((x) => x.id == id), f, r };
   sync();
   render();
+  if (S.b) {
+    V.rx = CAM_BUILDING.rx;
+    V.rz = CAM_BUILDING.rz;
+    focusWorldPoint(
+      S.b.x + S.b.w / 2,
+      S.b.y + S.b.d / 2,
+      Math.max(V.z, CAM_BUILDING.z),
+    );
+  }
 }
+
 function close() {
+  const wasSelected = !!S.b;
   S = { b: null, f: 0, r: null };
+  if (wasSelected) {
+    Object.assign(V, CAM_OVERVIEW);
+    apply();
+  }
   sync();
   render();
 }
