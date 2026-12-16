@@ -1241,7 +1241,7 @@ body.hide-all .compass {
 .walk-in { left: 0; top: 0; transform-origin: 0 0; }
 .walk-in > i { position: absolute; display: block; }
 .walk-in .slab {
-  background: linear-gradient(90deg, #e2ded2, #cdc7b8 12%, #cdc7b8 88%, #e2ded2);
+  background: linear-gradient(90deg, #d5e2d2, #cdc7b8 12%, #cdc7b8 88%, #e2ded2);
   transform: translateZ(2px);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
@@ -1252,12 +1252,13 @@ body.hide-all .compass {
 }
 .walk-in .arc {
   box-sizing: border-box;
-  border: 2.5px solid #f0561a;
+  border: 2.5px solid #000000;
   border-top: 0;
   transform-origin: 0 0;
   transform: translateZ(2px) rotateX(90deg);
 }
 .walk-in .rf {
+  background-color: rgba(38, 142, 51, 0.85) !important;
   background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 6px);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
 }
