@@ -9,6 +9,40 @@
 const $ = (s) => document.querySelector(s),
   world = $('#world'),
   panel = $('#panel');
+/* ---------- โครงหลังคาโค้งสีส้ม (ทางเดินมีหลังคา / โดม) ----------
+   สร้างในแกนท้องถิ่น: กว้าง W (ขวางทาง) × ยาว L (ตามทาง) แล้วหมุนถ้าทางวางแนวนอน
+   ประกอบด้วย พื้นคอนกรีต + ซุ้มโค้งเหล็กสีส้ม (ทุก ~11px) + ฐานเสา + หลังคาครึ่งทรงกระบอกสีขาว */
+function archBuild(x, y, w, d) {
+  const horiz = w >= d,
+    W = Math.min(w, d),
+    L = Math.max(w, d),
+    Hp = Math.min(W * 0.4, 12),
+    R = Math.min(W * 0.55, 22),
+    H = Hp + R,
+    a = W / 2 + 1.5,
+    N = 9;
+  let s = `<i class="slab" style="left:-2px;top:0;width:${W + 4}px;height:${L}px"></i>`;
+  const step = 11,
+    cnt = Math.max(2, Math.floor(L / step) + 1);
+  for (let i = 0; i < cnt; i++) {
+    const t = Math.min(L - 2, (i * (L - 2)) / (cnt - 1));
+    s += `<i class="arc" style="left:0;top:${t.toFixed(1)}px;width:${W}px;height:${H}px;border-radius:0 0 ${W / 2}px ${W / 2}px / 0 0 ${R}px ${R}px"></i>`;
+    s += `<i class="ped" style="left:-1px;top:${(t - 1).toFixed(1)}px"></i><i class="ped" style="left:${W - 3}px;top:${(t - 1).toFixed(1)}px"></i>`;
+  }
+  const pt = (k) => {
+    const f = (k * Math.PI) / N;
+    return [W / 2 - a * Math.cos(f), Hp + 2 + (R + 1) * Math.sin(f)];
+  };
+  for (let k = 0; k < N; k++) {
+    const [x0, z0] = pt(k),
+      [x1, z1] = pt(k + 1),
+      len = Math.hypot(x1 - x0, z1 - z0) + 0.8,
+      th = (Math.atan2(-(z1 - z0), x1 - x0) * 180) / Math.PI,
+      sh = Math.round(205 + 50 * Math.sin(((k + 0.5) * Math.PI) / N));
+    s += `<i class="rf" style="left:${((x0 + x1) / 2 - len / 2).toFixed(2)}px;top:-2px;width:${len.toFixed(2)}px;height:${L + 4}px;background-color:rgb(${sh},${sh},${sh + 4});transform:translateZ(${((z0 + z1) / 2).toFixed(2)}px) rotateY(${th.toFixed(2)}deg)"></i>`;
+  }
+  return `<div class="walk" style="left:${x}px;top:${y}px;width:${w}px;height:${d}px"><div class="walk-in" style="width:${W}px;height:${L}px;${horiz ? `transform:translateY(${W}px) rotateZ(-90deg)` : ''}">${s}</div></div>`;
+}
 let h = '<div class="ground"></div>';
 /* ผังตามรูปที่แนบ (พิกัดแปลงด้วย P ใน data.js)
    ส้ม = ถนน/ทางเดิน (o)   ฟ้า = ทางเดินมีหลังคา (w) */
@@ -32,10 +66,11 @@ const ROADS = [
   R(445, 705, 22, 70, 'w'),
   R(403, 812, 22, 26, 'w'),
 ];
-ROADS.forEach(
-  ([x, y, w, d, k]) =>
-    (h += `<div class="road ${k}" style="left:${x}px;top:${y}px;width:${w}px;height:${d}px"></div>`),
-);
+ROADS.forEach(([x, y, w, d, k]) => {
+  if (k === 'w') h += archBuild(x, y, w, d); // ทางเดินมีหลังคาแบบโค้ง
+  else
+    h += `<div class="road ${k} ${w >= d ? 'h' : 'v'}${Math.min(w, d) < 16 ? ' nc' : ''}" style="left:${x}px;top:${y}px;width:${w}px;height:${d}px"></div>`;
+});
 // เนินป่ากลางโรงเรียน, สนามฟุตบอล, บ่อน้ำ
 const _h = P(410, 170, 390, 430),
   _f = P(806, 248, 410, 560),
@@ -111,6 +146,13 @@ DECO.forEach((b) => {
     return;
   }
 
+  if (b.arch) {
+    // โดม/ทางเดินหลังคาโค้ง (โครงส้ม + หลังคาขาว)
+    h += `<div class="bld deco arch-item" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--fh:26px;--c:${b.c};--n:1;--rot:${b.rot || 0}deg"><div class="shadow"></div>${archBuild(0, 0, b.w, b.d)}`;
+    if (b.label && b.name) h += `<div class="lbl"><b>${b.name}</b></div>`;
+    h += '</div>';
+    return;
+  }
   let roofHtml = '';
   if (b.roof === 'carport' || b.roof === 'canopy')
     roofHtml = `<div class="carport-roof" style="--rh:${b.roofH || b.fh}px"></div>`;
