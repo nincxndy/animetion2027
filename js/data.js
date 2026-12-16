@@ -383,14 +383,6 @@ const DECO = [
    (อยากเพิ่ม/ลดรถ แก้เงื่อนไข skip; สีรถแก้ที่ cols) */
 (() => {
   const L = DECO.find((d) => d.name === "ลานจอดมอเตอร์ไซค์");
-  const cols = [
-    "#e5484d",
-    "#3b82f6",
-    "#f5f5f5",
-    "#facc15",
-    "#22c55e",
-    "#1f2937",
-  ];
   const n = Math.floor((L.w - 8) / 7);
   for (let i = 0; i <= n; i++)
     DECO.push({
@@ -402,20 +394,6 @@ const DECO = [
       fh: 2,
       c: "#ffffff",
     });
-  let k = 0;
-  for (let i = 0; i < n; i++)
-    for (const row of [0, 1]) {
-      if ((i * 7 + row * 3) % 6 == 0) continue; // เว้นช่องว่างบางช่อง
-      DECO.push({
-        name: "",
-        x: L.x + 4 + i * 7 + 2,
-        y: row ? L.y + L.d - 20 : L.y + 8,
-        w: 3,
-        d: 10,
-        fh: 5,
-        c: cols[k++ % cols.length],
-      });
-    }
   // เสาหลังคา 4 มุม (สูงเท่าหลังคา)
   [
     [1, 1],
@@ -504,7 +482,7 @@ const FN = (b, i) => (b.fn && b.fn[i]) || "ชั้น " + (i + 1);
   ["โดม 1", "โดม 2", "โดม 3"].forEach((nm) => {
     const D = DECO.find((d) => d.name === nm && d.arch);
     const L = Math.max(D.w, D.d), horiz = D.w >= D.d;
-    const n = Math.max(1, Math.floor(L / 15));
+    const n = Math.max(1, Math.floor(L / 25));
     for (let k = 0; k < n; k++) {
       const c = L * (k + 0.5) / n;
       const cx = Math.round(horiz ? D.x + c : D.x + D.w / 2),

@@ -21,15 +21,14 @@ function archBuild(x, y, w, d) {
     H = Hp + R,
     a = W / 2 + 1.5,
     N = 10;
-  let s = `<i class="slab" style="left:-2px;top:0;width:${W + 4}px;height:${L}px"></i>`;
-
-  // เพิ่มระยะห่างเสาจาก 11px เป็น 24px เพื่อให้จำนวนเสาน้อยลงและดูโปร่งขึ้น
+    // เพิ่มระยะห่างเสาจาก 11px เป็น 24px เพื่อให้จำนวนเสาน้อยลงและดูโปร่งขึ้น
   const step = 24,
-    cnt = Math.max(2, Math.floor(L / step) + 1);
+    cnt = Math.max(2, Math.floor(L / step) + 1),
+    ps = (L - 2) / (cnt - 1); // ระยะห่างเสาจริง (ฐานเสาวาดด้วย gradient ใน CSS แทน element)
+  let s = `<i class="slab" style="left:-2px;top:0;width:${W + 4}px;height:${L}px;--ps:${ps.toFixed(2)}px"></i>`;
   for (let i = 0; i < cnt; i++) {
     const t = Math.min(L - 2, (i * (L - 2)) / (cnt - 1));
     s += `<i class="arc" style="left:0;top:${t.toFixed(1)}px;width:${W}px;height:${H}px;border-radius:0 0 ${W / 2}px ${W / 2}px / 0 0 ${R}px ${R}px"></i>`;
-    s += `<i class="ped" style="left:-1px;top:${(t - 1).toFixed(1)}px"></i><i class="ped" style="left:${W - 3}px;top:${(t - 1).toFixed(1)}px"></i>`;
   }
 
   const pt = (k) => {
@@ -157,6 +156,11 @@ DECO.forEach((b) => {
     h += '</div>';
     return;
   }
+  // เส้นช่องจอด (บางและเตี้ย) วาดแค่หน้าบนหน้าเดียว แทน 5 หน้า + .floor — ที่นั่งยังวาดเต็มทุกหน้า
+  if (!b.roof && !b.cls && b.w <= 1 && b.fh <= 3) {
+    h += `<div class="bld deco flat${b.cls ? ' ' + b.cls : ''}" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--fh:${b.fh}px;--c:${b.c};--n:1;--rot:${b.rot || 0}deg${b.z ? `;transform:translateZ(${b.z}px) rotateZ(${b.rot || 0}deg)` : ''}"><div class="face top"></div></div>`;
+    return;
+  }
   let roofHtml = '';
   if (b.roof === 'carport' || b.roof === 'canopy')
     roofHtml = `<div class="carport-roof" style="--rh:${b.roofH || b.fh}px"></div>`;
@@ -198,14 +202,26 @@ const V = { ...CAM_OVERVIEW },
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const cmp = $('#cmp'); // เข็มทิศ: หมุนตามแผนที่ (ทิศเหนืออยู่บนแผนที่เมื่อ rz=0)
-const apply = () => {
-  const s = document.documentElement.style;
-  s.setProperty('--rx', V.rx + 'deg');
-  s.setProperty('--rz', V.rz + 'deg');
-  s.setProperty('--zoom', V.z);
-  cmp.style.transform = `rotate(${V.rz}deg)`;
-  cmp.style.setProperty('--cr', V.rz + 'deg'); // ใช้หมุนตัวอักษรกลับ ให้ตั้งตรงเสมอ
+// apply(): รวมการอัปเดตหลายครั้งในเฟรมเดียว (rAF) และเขียน --rx/--rz เฉพาะตอนมุมเปลี่ยนจริง
+// (ลาก/ซูมอย่างเดียวไม่ต้องคำนวณสไตล์ของต้นไม้/ป้ายใหม่ทั้งหมด)
+let _raf = 0,
+  _lrx = null,
+  _lrz = null;
+const flush = () => {
+  _raf = 0;
+  if (V.rx !== _lrx || V.rz !== _lrz) {
+    _lrx = V.rx;
+    _lrz = V.rz;
+    const s = document.documentElement.style;
+    s.setProperty('--rx', V.rx + 'deg');
+    s.setProperty('--rz', V.rz + 'deg');
+    cmp.style.transform = `rotate(${V.rz}deg)`;
+    cmp.style.setProperty('--cr', V.rz + 'deg'); // ใช้หมุนตัวอักษรกลับ ให้ตั้งตรงเสมอ
+  }
   world.style.transform = `translate3d(${V.px}px, ${V.py}px, 0) scale(${V.z}) rotateX(${V.rx}deg) rotateZ(${V.rz}deg)`;
+};
+const apply = () => {
+  if (!_raf) _raf = requestAnimationFrame(flush);
 };
 
 const getPanLimits = (z = V.z) => ({
@@ -214,15 +230,16 @@ const getPanLimits = (z = V.z) => ({
 });
 
 // หาจุดกึ่งกลางของ #world (อิงจากขนาด .ground ถ้ามี)
+let _origin = null; // ขนาดพื้นคงที่ อ่านครั้งเดียวพอ (เลี่ยง layout ซ้ำทุกครั้งที่ซูม)
 function getWorldOrigin() {
+  if (_origin) return _origin;
   const g = world.querySelector('.ground');
-  if (g) {
-    return {
-      ox: (g.offsetLeft || 0) + (g.offsetWidth || 1200) / 2,
-      oy: (g.offsetTop || 0) + (g.offsetHeight || 1000) / 2,
-    };
-  }
-  return { ox: 600, oy: 500 };
+  return (_origin = g
+    ? {
+        ox: (g.offsetLeft || 0) + (g.offsetWidth || 1200) / 2,
+        oy: (g.offsetTop || 0) + (g.offsetHeight || 1000) / 2,
+      }
+    : { ox: 600, oy: 500 });
 }
 
 // คำนวณ px, py เพื่อดึงจุดโลก (wx, wy) มาอยู่กลางพื้นที่ว่างของหน้าจอ (ชดเชยแผงขวา)
@@ -396,20 +413,18 @@ function close() {
   render();
 }
 // sync(): สลับคลาสบนฉาก 3D ให้ตรงกับ S — .sel (อาคารแยกชั้น), .act (ชั้นที่ไฮไลต์), .focus (อาคารอื่นจาง)
+const MAIN_BLD = [...world.querySelectorAll('.bld:not(.deco)')],
+  MAIN_FLOOR = [...world.querySelectorAll('.bld:not(.deco) .floor')];
 function sync() {
-  document
-    .querySelectorAll('.bld')
-    .forEach((el) =>
-      el.classList.toggle('sel', !!S.b && el.dataset.id == S.b.id),
-    );
-  document
-    .querySelectorAll('.floor')
-    .forEach((el) =>
-      el.classList.toggle(
-        'act',
-        !!S.b && el.dataset.b == S.b.id && +el.dataset.f == S.f,
-      ),
-    );
+  MAIN_BLD.forEach((el) =>
+    el.classList.toggle('sel', !!S.b && el.dataset.id == S.b.id),
+  );
+  MAIN_FLOOR.forEach((el) =>
+    el.classList.toggle(
+      'act',
+      !!S.b && el.dataset.b == S.b.id && +el.dataset.f == S.f,
+    ),
+  );
   world.classList.toggle('focus', !!S.b);
 }
 const NOTE =
