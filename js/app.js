@@ -571,6 +571,12 @@ addEventListener('keydown', (e) => {
     }
   }
 });
+addEventListener('keydown', (e) => {
+  if ((e.key == 'l' || e.key == 'L' || e.key == 'ส') && document.activeElement.id != 'q') {
+    B_.classList.toggle('hide-lbl');
+    dk.querySelector('[data-t=lbl]').classList.toggle('on', !B_.classList.contains('hide-lbl'));
+  }
+});
 dk.addEventListener('pointerdown', (e) => e.stopPropagation());
 
 /* ---------- เริ่มต้น ---------- */

@@ -903,6 +903,11 @@ body.hide-ctrl .hint {
   pointer-events: none;
 }
 
+/* ซ่อนป้ายชื่ออาคารทั้งหมด (ปุ่ม "ชื่ออาคาร" ใน dock หรือกด L) */
+body.hide-lbl .lbl {
+  display: none;
+}
+
 body.hide-panel #panel {
   transform: translateX(115%);
   opacity: 0;
