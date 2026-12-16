@@ -253,12 +253,23 @@ function sync() {
 const NOTE =
   '<p class="note">* ข้อมูลห้อง อาจารย์ และตารางสอนเป็นข้อมูลตัวอย่าง แก้ไขให้ตรงกับของจริงได้ในไฟล์ data.js (ส่วน TEACH และ B)</p>';
 // render(): วาด HTML ของแผงตาม S (ไม่มีอาคาร=ภาพรวม / มีห้อง=รายละเอียด / อื่นๆ=รายการห้อง)
+
+function close() {
+  S = { b: null, f: 0, r: null };
+  sync();
+  render();
+  document.body.classList.add('hide-panel');
+  document.querySelector('[data-t=panel]')?.classList.remove('on');
+  document.querySelector('[data-t=panel]')?.classList.add('on');
+}
+
 function render() {
   if (!S.b) {
     // (ก) ภาพรวม
     const tr = B.reduce((a, b) => a + b.rooms, 0);
     panel.innerHTML =
-      `<h2>ภาพรวมโรงเรียน</h2><div class="sub">เลือกอาคารจากรายการหรือคลิกบนแผนที่</div>
+      `<button class="close" data-close>✕</button>
+      <h2>ภาพรวมโรงเรียน</h2><div class="sub">เลือกอาคารจากรายการหรือคลิกบนแผนที่</div>
     <div class="chips"><span class="chip"><b>${B.length}</b> อาคาร</span><span class="chip"><b>${tr}</b> ห้อง</span><span class="chip"><b>${Object.keys(TEACH).length}</b> บุคลากร</span></div>` +
       B.map(
         (b) =>
@@ -364,8 +375,8 @@ q.addEventListener('input', () => {
 q.addEventListener('pointerdown', (e) => e.stopPropagation()); // กันการกดช่องค้นหาไปกระตุ้นการลากแผนที่
 
 /* ---------- 5) ซ่อน/แสดงเมนู ----------
-   ปุ่มใน dock สลับคลาส hide-title / hide-ctrl / hide-panel บน <body> (CSS จัดการแอนิเมชันให้)
-   ☰ หรือกดปุ่ม H = สลับ hide-all (ซ่อนทุกอย่าง) */
+   ปุ่มใน dock สลับคลาส hide-ctrl / hide-panel บน <body> (ยกเว้นชื่อและโลโก้)
+   ☰ หรือกดปุ่ม H = สลับ hide-all (ซ่อนทุกอย่างยกเว้นชื่อและโลโก้) */
 const dk = document.querySelector('.dock'),
   B_ = document.body;
 dk.addEventListener('click', (e) => {
@@ -373,18 +384,23 @@ dk.addEventListener('click', (e) => {
   if (!t) return;
   if (t.id == 'dk-all') {
     B_.classList.toggle('hide-all');
+    B_.classList.remove('hide-title'); // ป้องกันไม่ให้ชื่อและโลโก้ถูกซ่อน
     return;
   }
+  if (t.dataset.t === 'title') return; // ไม่ทำงานหากกดปุ่มซ่อนชื่อ/โลโก้
+
   B_.classList.toggle('hide-' + t.dataset.t);
   t.classList.toggle('on', !B_.classList.contains('hide-' + t.dataset.t));
 });
 addEventListener('keydown', (e) => {
   if (e.key == 'h' || e.key == ' ้') {
-    if (document.activeElement.id != 'q') B_.classList.toggle('hide-all');
+    if (document.activeElement.id != 'q') {
+      B_.classList.toggle('hide-all');
+      B_.classList.remove('hide-title'); // ป้องกันไม่ให้ชื่อและโลโก้ถูกซ่อน
+    }
   }
 });
 dk.addEventListener('pointerdown', (e) => e.stopPropagation());
-
 /* ---------- เริ่มต้น ---------- */
 apply();
 render();

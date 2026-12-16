@@ -47,13 +47,11 @@ button {
   cursor: grab;
   touch-action: none;
   overflow: hidden;
-  background: radial-gradient(
-    ellipse at 50% 115%,
-    #ff7eb3 0%,
-    #ff1e7a 36%,
-    #59062b 68%,
-    #4b3f3f 100%
-  );
+  background: radial-gradient(ellipse at 50% 115%,
+      #ff7eb3 0%,
+      #ff1e7a 36%,
+      #59062b 68%,
+      #4b3f3f 100%);
 }
 
 #stage.drag {
@@ -72,7 +70,7 @@ button {
   transition: left 0.35s;
 }
 
-#world > * {
+#world>* {
   position: absolute;
 }
 
@@ -80,8 +78,7 @@ button {
   inset: 0;
   background:
     linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px) 0 0/40px 40px,
-    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px) 0 0/40px
-      40px,
+    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px) 0 0/40px 40px,
     #dccb98;
   border-radius: 26px;
   box-shadow:
@@ -106,11 +103,9 @@ button {
 .road.h::after {
   top: calc(50% - 2px);
   height: 4px;
-  background: repeating-linear-gradient(
-    90deg,
-    #ffd76a 0 22px,
-    transparent 22px 40px
-  );
+  background: repeating-linear-gradient(90deg,
+      #ffd76a 0 22px,
+      transparent 22px 40px);
 }
 
 .road.v::after {
@@ -133,11 +128,9 @@ button {
 }
 
 .field {
-  background: repeating-linear-gradient(
-    90deg,
-    #4f9a4a 0 34px,
-    #5eab58 34px 68px
-  );
+  background: repeating-linear-gradient(0deg,
+      #4f9a4a 0 34px,
+      #5eab58 34px 68px);
   transform: translateZ(1.5px);
   border: 4px solid #fff;
   border-radius: 6px;
@@ -149,7 +142,6 @@ button {
   left: 50%;
   top: 0;
   bottom: 0;
-  border-left: 3px solid #fff;
 }
 
 .gate {
@@ -240,19 +232,15 @@ button {
   width: var(--w);
   height: var(--d);
   transform: translateZ(var(--fh));
-  background-image: linear-gradient(
-    rgba(255, 255, 255, 0.2),
-    rgba(255, 255, 255, 0.2)
-  );
+  background-image: linear-gradient(rgba(255, 255, 255, 0.2),
+      rgba(0, 0, 0, 0.2));
   box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.18);
 }
 
 .side {
-  --g: conic-gradient(
-    from 90deg at 3px 3px,
-    transparent 90deg,
-    rgba(255, 255, 255, 0.3) 0
-  );
+  --g: conic-gradient(from 90deg at 3px 3px,
+      transparent 90deg,
+      rgba(0, 0, 0, 0.3) 0);
 }
 
 .s,
@@ -311,10 +299,8 @@ button {
 }
 
 .floor.act .top {
-  background-image: linear-gradient(
-    rgba(255, 214, 90, 0.55),
-    rgba(255, 214, 90, 0.55)
-  );
+  background-image: linear-gradient(rgba(255, 214, 90, 0.55),
+      rgba(255, 214, 90, 0.55));
   box-shadow: inset 0 0 0 4px #ffd35a;
 }
 
@@ -329,13 +315,9 @@ button {
   width: 0;
   height: 0;
   pointer-events: none;
-  transform: translate3d(
-      calc(var(--w) / 2),
+  transform: translate3d(calc(var(--w) / 2),
       calc(var(--d) / 2),
-      calc(var(--n) * var(--fh) + var(--gap) * (var(--n) - 1) + 18px)
-    )
-    rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1))
-    translateZ(170px);
+      calc(var(--n) * var(--fh) + var(--gap) * (var(--n) - 1) + 18px)) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)) translateZ(170px);
   transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -529,11 +511,9 @@ button {
   overflow: auto;
   border-radius: 22px;
   padding: 20px;
-  background: linear-gradient(
-    180deg,
-    rgba(35, 18, 62, 0.93),
-    rgba(27, 16, 48, 0.93)
-  );
+  background: linear-gradient(180deg,
+      rgba(35, 18, 62, 0.93),
+      rgba(27, 16, 48, 0.93));
   border: 2px solid rgba(255, 255, 255, 0.25);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(14px);
@@ -559,6 +539,25 @@ button {
   opacity: 0.7;
   font-size: 13px;
   margin: 2px 0 12px;
+}
+
+.close {
+  position: sticky;
+  top: 0;
+  float: right;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+}
+
+.close:hover {
+  background: var(--pink);
 }
 
 .chips {
@@ -708,12 +707,12 @@ button {
   font-size: 14px;
 }
 
-.day > b {
+.day>b {
   min-width: 62px;
   color: var(--ora);
 }
 
-.day.today > b::after {
+.day.today>b::after {
   content: ' • วันนี้';
   color: #7dffb0;
   font-size: 11px;
@@ -872,11 +871,6 @@ button {
     opacity 0.35s;
 }
 
-body.hide-title .title {
-  transform: translateY(-140%);
-  opacity: 0;
-  pointer-events: none;
-}
 
 body.hide-ctrl .ctrl,
 body.hide-ctrl .hint {
@@ -900,11 +894,6 @@ body.hide-all #stage {
   perspective-origin: 50% 50%;
 }
 
-body.hide-all .title {
-  transform: translateY(-140%);
-  opacity: 0;
-  pointer-events: none;
-}
 
 body.hide-all .ctrl,
 body.hide-all .hint {
@@ -943,18 +932,49 @@ body.hide-all #world {
 }
 
 /* ---------- ส่วนเพิ่มสำหรับผังใหม่ ---------- */
-.road.o { background: #ff8a2a; }
-.road.w { background: #4aa3e8; transform: translateZ(2px); }
-.bld { transform: rotateZ(var(--rot, 0deg)); }
-.bld.deco { cursor: default; }
-.floor.stilt .side { opacity: 0.28; }
-.deco .lbl {
-  transform: translate3d(calc(var(--w) / 2), calc(var(--d) / 2), calc(var(--fh) + 12px))
-    rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)) translateZ(30px);
+.road.o {
+  background: #ff8a2a;
 }
-.deco .lbl b { font-size: 12px; padding: 1px 8px; border-width: 2px; }
-.deco .lbl b::after { display: none; }
-.fac { font-size: 13px; background: #7dffb022; border: 1px solid #7dffb055; border-radius: 10px; padding: 4px 10px; margin-bottom: 6px; }
+
+.road.w {
+  background: #4aa3e8;
+  transform: translateZ(2px);
+}
+
+.bld {
+  transform: rotateZ(var(--rot, 0deg));
+}
+
+.bld.deco {
+  cursor: default;
+}
+
+.floor.stilt .side {
+  opacity: 0.28;
+}
+
+.deco .lbl {
+  transform: translate3d(calc(var(--w) / 2), calc(var(--d) / 2), calc(var(--fh) + 12px)) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)) translateZ(30px);
+}
+
+.deco .lbl b {
+  font-size: 12px;
+  padding: 1px 8px;
+  border-width: 2px;
+}
+
+.deco .lbl b::after {
+  display: none;
+}
+
+.fac {
+  font-size: 13px;
+  background: #7dffb022;
+  border: 1px solid #7dffb055;
+  border-radius: 10px;
+  padding: 4px 10px;
+  margin-bottom: 6px;
+}
 
 /* ---------- เสาธง 3D และธงชาติไทย ---------- */
 .flagpole-3d {
@@ -1051,15 +1071,20 @@ body.hide-all #world {
 }
 
 @keyframes flagFlutter {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotateY(0deg) skewY(0deg);
   }
+
   25% {
     transform: rotateY(-12deg) skewY(-4deg);
   }
+
   50% {
     transform: rotateY(6deg) skewY(3deg);
   }
+
   75% {
     transform: rotateY(-10deg) skewY(-3deg);
   }
@@ -1077,13 +1102,66 @@ body.hide-all #world {
   backdrop-filter: blur(8px);
   pointer-events: none;
 }
-#cmp { position: absolute; inset: 0; }
-#cmp b { position: absolute; font-size: 13px; font-weight: 800; width: 20px; text-align: center; }
-#cmp .cn { left: 32px; top: 3px; color: #ff5d5d; }
-#cmp .cs { left: 32px; bottom: 3px; }
-#cmp .ce { right: 3px; top: 30px; }
-#cmp .cw { left: 3px; top: 30px; }
-#cmp i { position: absolute; left: 39px; top: 22px; width: 0; height: 0; border: 3px solid transparent; border-left-width: 3px; border-right-width: 3px; border-bottom: 20px solid #ff5d5d; border-top: 0; }
-#cmp i::after { content: ''; position: absolute; left: -3px; top: 20px; border: 3px solid transparent; border-top: 20px solid #fff; border-bottom: 0; }
+
+#cmp {
+  position: absolute;
+  inset: 0;
+}
+
+#cmp b {
+  position: absolute;
+  font-size: 13px;
+  font-weight: 800;
+  width: 20px;
+  text-align: center;
+}
+
+#cmp .cn {
+  left: 32px;
+  top: 3px;
+  color: #ff5d5d;
+}
+
+#cmp .cs {
+  left: 32px;
+  bottom: 3px;
+}
+
+#cmp .ce {
+  right: 3px;
+  top: 30px;
+}
+
+#cmp .cw {
+  left: 3px;
+  top: 30px;
+}
+
+#cmp i {
+  position: absolute;
+  left: 39px;
+  top: 22px;
+  width: 0;
+  height: 0;
+  border: 3px solid transparent;
+  border-left-width: 3px;
+  border-right-width: 3px;
+  border-bottom: 20px solid #ff5d5d;
+  border-top: 0;
+}
+
+#cmp i::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 20px;
+  border: 3px solid transparent;
+  border-top: 20px solid #fff;
+  border-bottom: 0;
+}
+
 body.hide-ctrl .compass,
-body.hide-all .compass { opacity: 0; transition: opacity 0.35s; }
+body.hide-all .compass {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
