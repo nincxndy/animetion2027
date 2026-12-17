@@ -171,7 +171,6 @@ button {
   height: 30px;
   border-radius: 50% 50% 45% 45%;
   background: radial-gradient(circle at 35% 30%, #6fae4a, #2f6b32);
-  box-shadow: 0 6px 0 -2px #0002;
 }
 
 .tree i::after {
@@ -232,8 +231,7 @@ button {
 .shadow {
   position: absolute;
   inset: -6px -10px -10px -6px;
-  background: rgba(0, 0, 0, 0.22);
-  box-shadow: 0 0 6px 3px rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.26);
   transform: translateZ(1.2px);
   border-radius: 8px;
 }
@@ -252,9 +250,6 @@ button {
   top: 0;
   backface-visibility: hidden;
   background-color: var(--c);
-  transition:
-    filter 0.25s,
-    opacity 0.3s;
 }
 
 .top {
@@ -1065,8 +1060,7 @@ body.hide-all #world {
   height: var(--flag-h);
   transform-origin: left center;
   transform-style: preserve-3d;
-  animation: flagFlutter 1.4s ease-in-out infinite;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  animation: flagFlutter 1s steps(1, end) infinite;
 }
 
 .flag-wave i {
@@ -1294,3 +1288,16 @@ body.hide-all .compass {
   .flag-wave { animation: none; }
   .floor, .lbl { transition: none; }
 }
+/* ---------- ลดภาระตอนขยับกล้อง ---------- */
+#stage.moving #world { pointer-events: none; }
+#stage.moving .flag-wave { animation-play-state: paused; }
+
+/* ---------- โหมดประหยัดแรง (ปุ่ม ⚡ ใน dock / เปิดเองเมื่อเครื่องช้า) ---------- */
+body.lite .tree,
+body.lite .shadow { display: none; }
+body.lite .flag-wave { animation: none; }
+body.lite .side { background-image: linear-gradient(var(--sh), var(--sh)); }
+body.lite .walk-in .rf { background-image: none; box-shadow: none; }
+body.lite .carport-roof { box-shadow: none; }
+body.lite .lbl small,
+body.lite .deco .lbl { display: none; }

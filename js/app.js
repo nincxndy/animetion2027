@@ -20,7 +20,7 @@ function archBuild(x, y, w, d) {
     R = Math.min(W * 0.55, 22),
     H = Hp + R,
     a = W / 2 + 1.5,
-    N = 10;
+    N = 7;
     // เพิ่มระยะห่างเสาจาก 11px เป็น 24px เพื่อให้จำนวนเสาน้อยลงและดูโปร่งขึ้น
   const step = 24,
     cnt = Math.max(2, Math.floor(L / step) + 1),
@@ -97,7 +97,7 @@ let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const tree = (x, y) =>
   (h += `<div class="tree" style="left:${x}px;top:${y}px"><i></i></div>`);
-for (let i = 0, n = 0; i < 600 && n < 70; i++) {
+for (let i = 0, n = 0; i < 600 && n < 45; i++) {
   const x = HILL[0] + rnd() * HILL[2],
     y = HILL[1] + rnd() * HILL[3],
     ex = (x - HILL[0] - HILL[2] / 2) / (HILL[2] / 2),
@@ -106,7 +106,7 @@ for (let i = 0, n = 0; i < 600 && n < 70; i++) {
   tree(x | 0, y | 0);
   n++;
 }
-for (let i = 0, n = 0; i < 400 && n < 40; i++) {
+for (let i = 0, n = 0; i < 400 && n < 25; i++) {
   const x = 70 + rnd() * 1020,
     y = 20 + rnd() * 850;
   if (blocked(x, y) || inR(x, y, HILL, 0)) continue;
@@ -185,7 +185,7 @@ DECO.forEach((b) => {
       `<div class="gable" style="top:0;height:${L}px;transform-origin:top;transform:translateZ(${b.fh}px) rotateX(${th}deg)"></div>` +
       `<div class="gable b" style="top:${b.d - L}px;height:${L}px;transform-origin:bottom;transform:translateZ(${b.fh}px) rotateX(${-th}deg)"></div>`;
   }
-  h += `<div class="bld deco${b.roof === 'carport' ? ' carport-item' : ''}${b.roof === 'canopy' ? ' canopy-item' : ''}${b.cls ? ' ' + b.cls : ''}" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--fh:${b.fh}px;--c:${b.c};--n:1;--rot:${b.rot || 0}deg${b.roofColor ? `;--roof:${b.roofColor}` : ''}${b.z ? `;transform:translateZ(${b.z}px) rotateZ(${b.rot || 0}deg)` : ''}">${b.noshadow ? '' : '<div class="shadow"></div>'}<div class="floor" style="--i:0">${faces}</div>${roofHtml}`;
+  h += `<div class="bld deco${b.roof === 'carport' ? ' carport-item' : ''}${b.roof === 'canopy' ? ' canopy-item' : ''}${b.cls ? ' ' + b.cls : ''}" style="--x:${b.x}px;--y:${b.y}px;--w:${b.w}px;--d:${b.d}px;--fh:${b.fh}px;--c:${b.c};--n:1;--rot:${b.rot || 0}deg${b.roofColor ? `;--roof:${b.roofColor}` : ''}${b.z ? `;transform:translateZ(${b.z}px) rotateZ(${b.rot || 0}deg)` : ''}">${b.noshadow || b.w * b.d < 300 ? '' : '<div class="shadow"></div>'}<div class="floor" style="--i:0">${faces}</div>${roofHtml}`;
   if (b.label && b.name) h += `<div class="lbl"><b>${b.name}</b></div>`;
   h += '</div>';
 });
@@ -206,17 +206,35 @@ const cmp = $('#cmp'); // เข็มทิศ: หมุนตามแผน�
 // (ลาก/ซูมอย่างเดียวไม่ต้องคำนวณสไตล์ของต้นไม้/ป้ายใหม่ทั้งหมด)
 let _raf = 0,
   _lrx = null,
-  _lrz = null;
-const flush = () => {
+  _lrz = null,
+  _ft = 0,
+  _fs = 0,
+  _fn = 0,
+  _liteManual = false;
+// ป้ายชื่อ + ต้นไม้ = billboard ที่ต้องหมุนกลับตามกล้อง เขียนตัวแปรเฉพาะ element เหล่านี้ (ไม่แตะ :root)
+const BILL = [...world.querySelectorAll('.tree, .lbl')];
+const flush = (ts) => {
   _raf = 0;
+  // วัดความลื่นตอนขยับกล้อง: ถ้าเฟรมช้าต่อเนื่อง เปิดโหมดประหยัดแรงให้เอง
+  if (ts && _ft && ts - _ft < 200) {
+    _fs += ts - _ft;
+    if (++_fn >= 30) {
+      if (_fs / _fn > 45 && !_liteManual && !document.body.classList.contains('lite')) setLite(true, true);
+      _fs = _fn = 0;
+    }
+  } else _fs = _fn = 0;
+  _ft = ts || 0;
   if (V.rx !== _lrx || V.rz !== _lrz) {
     _lrx = V.rx;
     _lrz = V.rz;
-    const s = document.documentElement.style;
-    s.setProperty('--rx', V.rx + 'deg');
-    s.setProperty('--rz', V.rz + 'deg');
+    const rx = V.rx + 'deg',
+      rz = V.rz + 'deg';
+    for (const el of BILL) {
+      el.style.setProperty('--rx', rx);
+      el.style.setProperty('--rz', rz);
+    }
     cmp.style.transform = `rotate(${V.rz}deg)`;
-    cmp.style.setProperty('--cr', V.rz + 'deg'); // ใช้หมุนตัวอักษรกลับ ให้ตั้งตรงเสมอ
+    cmp.style.setProperty('--cr', rz); // ใช้หมุนตัวอักษรกลับ ให้ตั้งตรงเสมอ
   }
   world.style.transform = `translate3d(${V.px}px, ${V.py}px, 0) scale(${V.z}) rotateX(${V.rx}deg) rotateZ(${V.rz}deg)`;
 };
@@ -243,6 +261,8 @@ function getWorldOrigin() {
 }
 
 // คำนวณ px, py เพื่อดึงจุดโลก (wx, wy) มาอยู่กลางพื้นที่ว่างของหน้าจอ (ชดเชยแผงขวา)
+let _pw = 0;
+addEventListener('resize', () => (_pw = 0));
 function focusWorldPoint(wx, wy, targetZ = V.z) {
   const zVal = clamp(targetZ, 0.35, 20);
   const { ox, oy } = getWorldOrigin();
@@ -264,7 +284,7 @@ function focusWorldPoint(wx, wy, targetZ = V.z) {
     panelEl &&
     !document.body.classList.contains('hide-panel') &&
     !document.body.classList.contains('hide-all');
-  const panelW = isPanelVisible ? panelEl.getBoundingClientRect().width || 380 : 0;
+  const panelW = isPanelVisible ? _pw || (_pw = panelEl.getBoundingClientRect().width || 380) : 0;
   const screenShiftX = -(panelW * 0.5);
 
   const { limX, limY } = getPanLimits(zVal);
@@ -311,6 +331,7 @@ addEventListener('pointermove', (e) => {
   const dx = e.clientX - drag.x,
     dy = e.clientY - drag.y;
   moved += Math.abs(dx) + Math.abs(dy);
+  if (moved > 6) stage.classList.add('moving');
   drag.x = e.clientX;
   drag.y = e.clientY;
 
@@ -329,16 +350,22 @@ addEventListener('pointermove', (e) => {
   apply();
 });
 
-addEventListener('pointerup', () => {
+const endDrag = () => {
   drag = null;
-  stage.classList.remove('drag');
-});
+  stage.classList.remove('drag', 'moving');
+};
+addEventListener('pointerup', endDrag);
+addEventListener('pointercancel', endDrag);
+let _mt = 0;
 
 // ล้อเมาส์ซูม จำกัด 0.35x–20x (passive:false เพื่อให้ preventDefault กันหน้าเลื่อนได้)
 stage.addEventListener(
   'wheel',
   (e) => {
     e.preventDefault();
+    stage.classList.add('moving');
+    clearTimeout(_mt);
+    _mt = setTimeout(() => stage.classList.remove('moving'), 160);
     const factor = e.deltaY < 0 ? 1.08 : 0.926;
     zoomToTarget(V.z * factor);
   },
@@ -558,6 +585,10 @@ dk.addEventListener('click', (e) => {
     B_.classList.remove('hide-title');
     return;
   }
+  if (t.id == 'dk-lite') {
+    setLite(!document.body.classList.contains('lite'));
+    return;
+  }
   if (t.dataset.t === 'title') return;
 
   B_.classList.toggle('hide-' + t.dataset.t);
@@ -578,6 +609,15 @@ addEventListener('keydown', (e) => {
   }
 });
 dk.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+/* ---------- โหมดประหยัดแรง (body.lite) ----------
+   ซ่อนต้นไม้/เงา/ลายหน้าต่าง/ธงโบก เพื่อให้เครื่องช้าลื่นขึ้น; เปิดเองเมื่อวัดได้ว่าเฟรมช้า */
+function setLite(on, auto) {
+  document.body.classList.toggle('lite', on);
+  const b = document.getElementById('dk-lite');
+  if (b) b.classList.toggle('on', on);
+  if (!auto) _liteManual = true;
+}
 
 /* ---------- เริ่มต้น ---------- */
 apply();
