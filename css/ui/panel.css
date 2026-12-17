@@ -1,0 +1,291 @@
+/* ---------- แผงข้อมูลด้านขวา (#panel) ---------- */
+#panel {
+  border-radius: 22px;
+  padding: 20px;
+  background: linear-gradient(180deg,
+      rgba(35, 18, 62, 0.97),
+      rgba(27, 16, 48, 0.97));
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+#panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+#panel::-webkit-scrollbar-thumb {
+  background: #fff4;
+  border-radius: 9px;
+}
+
+#panel h2 {
+  font-style: italic;
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+#panel .sub {
+  opacity: 0.7;
+  font-size: 13px;
+  margin: 2px 0 12px;
+}
+
+.close {
+  position: sticky;
+  top: 0;
+  float: right;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(70, 58, 98, 0.95);
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+}
+
+.close:hover {
+  background: var(--pink);
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 14px;
+}
+
+.chip {
+  background: #fff1;
+  border: 1px solid #fff3;
+  border-radius: 99px;
+  padding: 3px 12px;
+  font-size: 13px;
+}
+
+.chip b {
+  color: var(--ora);
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.tabs button {
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: #fff1;
+  border: 1px solid #fff3;
+  font-weight: 600;
+}
+
+.tabs button.on {
+  background: linear-gradient(135deg, var(--pink), var(--ora));
+  border-color: transparent;
+  color: #1b1030;
+}
+
+.tabs small {
+  display: block;
+  font-weight: 400;
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.room {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #ffffff0d;
+  border: 1px solid #fff2;
+  margin-bottom: 8px;
+}
+
+.room:hover {
+  background: #ff3d8133;
+  border-color: var(--pink);
+}
+
+.room .code {
+  min-width: 46px;
+  text-align: center;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ora);
+}
+
+.room div {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.room small {
+  opacity: 0.7;
+  display: block;
+  font-size: 12px;
+}
+
+.back {
+  margin-bottom: 12px;
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: #fff2;
+  font-size: 13px;
+}
+
+.back:hover {
+  background: var(--pink);
+}
+
+.close {
+  float: right;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff2;
+  font-size: 16px;
+}
+
+.close:hover {
+  background: var(--pink);
+}
+
+.teacher {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: linear-gradient(135deg, #ff3d8155, #ffb04a44);
+  border-radius: 16px;
+  padding: 12px;
+  margin: 12px 0;
+}
+
+.teacher .av {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--pink);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.teacher small {
+  display: block;
+  opacity: 0.8;
+  font-size: 12px;
+}
+
+.day {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #fff3;
+  font-size: 14px;
+}
+
+.day>b {
+  min-width: 62px;
+  color: var(--ora);
+}
+
+.day.today>b::after {
+  content: ' • วันนี้';
+  color: #7dffb0;
+  font-size: 11px;
+}
+
+.day em {
+  font-style: normal;
+  opacity: 0.45;
+}
+
+.slot {
+  margin-bottom: 4px;
+}
+
+.slot small {
+  display: block;
+  opacity: 0.7;
+  font-size: 12px;
+}
+
+.note {
+  margin-top: 14px;
+  font-size: 11px;
+  opacity: 0.55;
+  line-height: 1.4;
+}
+
+.bl {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #ffffff0d;
+  border: 1px solid #fff2;
+  margin-bottom: 8px;
+  text-align: left;
+}
+
+.bl:hover {
+  border-color: var(--pink);
+  background: #ff3d8122;
+}
+
+.bl i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-right: 10px;
+  vertical-align: -1px;
+}
+
+.bl small {
+  opacity: 0.7;
+}
+
+@media (max-width: 760px) {
+  
+
+  
+
+  
+
+  .logo-link {
+    margin-right: 8px;
+  }
+
+  #logo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .title h1 {
+    font-size: 24px;
+  }
+
+  
+
+  
+
+  
+
+  
+}
+

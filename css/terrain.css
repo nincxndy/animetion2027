@@ -1,0 +1,45 @@
+/* ---------- ส่วนเพิ่มสำหรับผังใหม่ ---------- */
+.road.o {
+  background: #ff8a2a;
+}
+
+.road.w {
+  background: #4aa3e8;
+  transform: translateZ(2px);
+}
+
+.bld {
+  transform: rotateZ(var(--rot, 0deg));
+}
+
+.bld.deco {
+  cursor: default;
+}
+
+.floor.stilt .side {
+  opacity: 0.28;
+}
+
+.deco .lbl {
+  transform: translate3d(calc(var(--w) / 2), calc(var(--d) / 2), calc(var(--fh) + 12px)) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)) translateZ(30px);
+}
+
+.deco .lbl b {
+  font-size: 12px;
+  padding: 1px 8px;
+  border-width: 2px;
+}
+
+.deco .lbl b::after {
+  display: none;
+}
+
+.fac {
+  font-size: 13px;
+  background: #7dffb022;
+  border: 1px solid #7dffb055;
+  border-radius: 10px;
+  padding: 4px 10px;
+  margin-bottom: 6px;
+}
+

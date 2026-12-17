@@ -1,0 +1,69 @@
+/* ---------- เข็มทิศ (#cmp หมุนตามมุมกล้องโดย JS) ---------- */
+.compass {
+  border-radius: 50%;
+  background: rgba(27, 16, 48, 0.85);
+  border: 2px solid #fff6;
+}
+
+#cmp {
+  position: absolute;
+  inset: 0;
+}
+
+#cmp b {
+  position: absolute;
+  font-size: 13px;
+  font-weight: 800;
+  width: 20px;
+  text-align: center;
+  transform: rotate(calc(var(--cr, 0deg) * -1)); /* หมุนตัวอักษรชดเชย ให้อ่านได้ตรงเสมอ */
+}
+
+#cmp .cn {
+  left: 32px;
+  top: 3px;
+  color: #ff5d5d;
+}
+
+#cmp .cs {
+  left: 32px;
+  bottom: 3px;
+}
+
+#cmp .ce {
+  right: 3px;
+  top: 30px;
+}
+
+#cmp .cw {
+  left: 3px;
+  top: 30px;
+}
+
+#cmp i {
+  position: absolute;
+  left: 39px;
+  top: 22px;
+  width: 0;
+  height: 0;
+  border: 3px solid transparent;
+  border-left-width: 3px;
+  border-right-width: 3px;
+  border-bottom: 20px solid #ff5d5d;
+  border-top: 0;
+}
+
+#cmp i::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 20px;
+  border: 3px solid transparent;
+  border-top: 20px solid #fff;
+  border-bottom: 0;
+}
+
+body.hide-ctrl .compass,
+body.hide-all .compass {
+  transition: opacity 0.35s;
+}

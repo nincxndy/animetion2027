@@ -1,0 +1,134 @@
+/* ---------- ฉาก 3D (scene) ---------- */
+#stage {
+  cursor: grab;
+  touch-action: none;
+  background: radial-gradient(ellipse at 50% 115%,
+      #ff7eb3 0%,
+      #ff1e7a 36%,
+      #59062b 68%,
+      #4b3f3f 100%);
+}
+
+#stage.drag {
+  cursor: grabbing;
+}
+
+#world {
+  margin: -450px 0 0 -600px;
+  transform-style: preserve-3d;
+  transition: left 0.35s;
+}
+
+#world>* {
+  position: absolute;
+}
+
+.ground {
+  inset: 0;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px) 0 0/40px 40px,
+    #dccb98;
+  border-radius: 26px;
+  box-shadow:
+    0 0 0 16px #b9a671,
+    0 0 0 20px #8d7a48;
+}
+
+.road {
+  background: #3b3a4a;
+  transform: translateZ(1px);
+  border-radius: 4px;
+}
+
+.road.h::after,
+.road.v::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.road.h::after {
+  top: calc(50% - 2px);
+  height: 4px;
+  background: repeating-linear-gradient(90deg,
+      #ffd76a 0 22px,
+      transparent 22px 40px);
+}
+
+.road.v::after {
+  left: calc(50% - 2px);
+  width: 4px;
+  background: repeating-linear-gradient(#ffd76a 0 22px, transparent 22px 40px);
+}
+
+.park {
+  background: #8fb467;
+  transform: translateZ(1px);
+  border-radius: 18px;
+}
+
+.pond {
+  background: radial-gradient(#6fd6e6, #2fa5bd);
+  transform: translateZ(1.5px);
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px #b7e1c0;
+}
+
+.field {
+  background: repeating-linear-gradient(0deg,
+      #4f9a4a 0 34px,
+      #5eab58 34px 68px);
+  transform: translateZ(1.5px);
+  border: 4px solid #fff;
+  border-radius: 6px;
+}
+
+.field::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+}
+
+.gate {
+  transform: translateZ(2px);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 20px;
+  color: #fff;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 0 #0004;
+  background: var(--pink);
+  padding: 2px 14px;
+  border-radius: 4px;
+}
+
+.tree {
+  --r: calc(var(--rz) * -1);
+  width: 0;
+  height: 0;
+  transform: translateZ(8px) rotateZ(var(--r)) rotateX(calc(var(--rx) * -1));
+}
+
+.tree i {
+  position: absolute;
+  left: -12px;
+  top: -30px;
+  width: 24px;
+  height: 30px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 35% 30%, #6fae4a, #2f6b32);
+}
+
+.tree i::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 28px;
+  width: 4px;
+  height: 9px;
+  background: #6b4a2a;
+}
+

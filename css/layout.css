@@ -1,0 +1,165 @@
+/* การจัดองค์ประกอบ/ตำแหน่งของแต่ละส่วนบนหน้า (รวมจอเล็ก และสถานะซ่อนเมนู) */
+#stage {
+  position: fixed;
+  inset: 0;
+  perspective: 2600px;
+  perspective-origin: calc(50% - 190px) 50%;
+  overflow: hidden;
+}
+
+#world {
+  position: absolute;
+  left: calc(50% - 190px);
+  top: 50%;
+  width: 1200px;
+  height: 900px;
+  transform: scale(var(--zoom)) rotateX(var(--rx)) rotateZ(var(--rz));
+}
+
+.ui {
+  position: fixed;
+  z-index: 5;
+}
+
+.title {
+  left: 24px;
+  top: 18px;
+  max-width: 350px;
+}
+
+.ctrl {
+  left: 24px;
+  bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hint {
+  left: 24px;
+  bottom: 18px;
+  opacity: 0.85;
+}
+
+#panel {
+  right: 20px;
+  top: 20px;
+  bottom: 20px;
+  width: 392px;
+  max-width: calc(100vw - 40px);
+  overflow: auto;
+}
+
+@media (max-width: 760px) {
+#world {
+  left: 50%;
+  top: 38%;
+}
+
+#stage {
+  perspective-origin: 50% 38%;
+}
+
+.compass {
+  left: auto;
+  right: 10px;
+  top: 56px;
+}
+
+.title {
+  max-width: 250px;
+}
+
+.hint {
+  display: none;
+}
+
+#panel {
+  top: auto;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: 48vh;
+}
+
+.ctrl {
+  bottom: calc(48vh + 20px);
+  flex-direction: row;
+}
+
+}
+
+.dock {
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+}
+
+body.hide-ctrl .ctrl,
+body.hide-ctrl .hint {
+  transform: translateX(-160%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.hide-panel #panel {
+  transform: translateX(115%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.hide-panel #world {
+  left: 50%;
+}
+
+body.hide-panel #stage,
+body.hide-all #stage {
+  perspective-origin: 50% 50%;
+}
+
+body.hide-all .ctrl,
+body.hide-all .hint {
+  transform: translateX(-160%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.hide-all #panel {
+  transform: translateX(115%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.hide-all #world {
+  left: 50%;
+}
+
+@media (max-width: 760px) {
+.dock {
+  bottom: auto;
+  top: 10px;
+  left: auto;
+  right: 10px;
+  transform: none;
+}
+
+}
+
+.compass {
+  left: 24px;
+  top: 235px;
+  width: 84px;
+  height: 84px;
+  pointer-events: none;
+}
+
+body.hide-ctrl .compass,
+body.hide-all .compass {
+  opacity: 0;
+}
+

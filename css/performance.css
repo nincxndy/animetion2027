@@ -1,0 +1,35 @@
+/* ---------- ปรับให้เบา ---------- */
+#world { will-change: transform; }
+.bld.flat { cursor: default; }
+.bld.flat .top { box-shadow: none; background-image: none; }
+/* หยุดธงโบกระหว่างลากกล้อง / ผู้ใช้ตั้งค่าลดการเคลื่อนไหว */
+#stage.drag .flag-wave { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .flag-wave { animation: none; }
+  .floor, .lbl { transition: none; }
+}
+/* ---------- ลดภาระตอนขยับกล้อง ---------- */
+#stage.moving #world { pointer-events: none; }
+#stage.moving .flag-wave { animation-play-state: paused; }
+
+/* ---------- โหมดประหยัดแรง (ปุ่ม ⚡ ใน dock / เปิดเองเมื่อเครื่องช้า) ---------- */
+body.lite .tree,
+body.lite .shadow { display: none; }
+body.lite .flag-wave { animation: none; }
+body.lite .side { background-image: linear-gradient(var(--sh), var(--sh)); }
+body.lite .walk-in .rf { background-image: none; box-shadow: none; }
+body.lite .carport-roof { box-shadow: none; }
+body.lite .lbl small,
+body.lite .deco .lbl { display: none; }
+
+/* ---------- ถนนดิน (kind 'd' ใน ROADS) : รอบบ่อน้ำ ---------- */
+.road.d {
+  background:
+    radial-gradient(circle at 22% 30%, rgba(95, 62, 32, 0.4) 0 1.5px, transparent 2px) 0 0 / 13px 13px,
+    radial-gradient(circle at 72% 68%, rgba(255, 236, 205, 0.3) 0 1px, transparent 1.6px) 0 0 / 10px 10px,
+    linear-gradient(#b08a60, #9a7650);
+  box-shadow: 0 0 0 2px rgba(122, 92, 58, 0.55);
+  border-radius: 6px;
+}
+.road.d::before,
+.road.d::after { display: none; }

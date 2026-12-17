@@ -8,53 +8,56 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;1,700;1,800&display=swap" rel="stylesheet">
 <!-- สไตล์ทั้งหมด (อธิบายละเอียดในไฟล์) -->
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/scene.css">
+<link rel="stylesheet" href="css/models/carport.css">
+<link rel="stylesheet" href="css/models/building.css">
+<link rel="stylesheet" href="css/ui/controls.css">
+<link rel="stylesheet" href="css/ui/panel.css">
+<link rel="stylesheet" href="css/ui/dock.css">
+<link rel="stylesheet" href="css/terrain.css">
+<link rel="stylesheet" href="css/models/flagpole.css">
+<link rel="stylesheet" href="css/ui/compass.css">
+<link rel="stylesheet" href="css/models/roofs.css">
+<link rel="stylesheet" href="css/roads.css">
+<link rel="stylesheet" href="css/models/gazebo.css">
+<link rel="stylesheet" href="css/performance.css">
+<link rel="stylesheet" href="css/layout.css">
 </head>
 <body class="hide-lbl hide-panel">
-<!--
-  โครงสร้างหน้าเว็บ:
-  #stage > #world  = ฉาก 3D (JS สร้างพื้น/ถนน/อาคารใส่ใน #world)
-  .title           = ชื่อโรงเรียน + ช่องค้นหา (#q = input, #res = ผลค้นหา)
-  .ctrl            = ปุ่มซูม/หมุน/รีเซ็ตกล้อง (data-a บอกว่าปุ่มทำอะไร)
-  #panel           = แผงข้อมูลด้านขวา (JS เขียน HTML ใส่ตามสถานะ)
-  .dock            = แถบปุ่มซ่อน/แสดงเมนู (data-t ตรงกับคลาส hide-* ใน CSS)
--->
-<div id="stage"><div id="world"></div></div>
+<!-- ส่วนของหน้าเว็บ (แก้ใน js/ui/) ต้องโหลดก่อนสคริปต์อื่น -->
+<script src="js/ui/stage.js"></script>
+<script src="js/ui/header.js"></script>
+<script src="js/ui/controls.js"></script>
+<script src="js/ui/compass.js"></script>
+<script src="js/ui/hint.js"></script>
+<script src="js/ui/panel.js"></script>
+<script src="js/ui/dock.js"></script>
 
-<header class="ui title">
-  <small>PADAD WITTAYAKHOM SCHOOL</small>
-  <a class="logo-link" href="https://padad.ac.th" target="_blank" rel="noopener noreferrer">
-    <img id="logo" decoding="async" src="https://res.cloudinary.com/op4q4mqx/image/upload/v1797329920/PWK_fbc4sy.png" alt="โลโก้โรงเรียนป่าแดดวิทยาคม">
-  </a>
-  <h1>โรงเรียน<span>ป่าแดดวิทยาคม</span></h1>
-  <div class="search">
-    <input id="q" placeholder="ค้นหาห้อง / อาจารย์ / วิชา…" autocomplete="off">
-    <div id="res"></div>
-  </div>
-</header>
-
-<div class="ui ctrl">
-  <button data-a="in" title="ซูมเข้า">+</button>
-  <button data-a="out" title="ซูมออก">-</button>
-  <button data-a="rl" title="หมุนซ้าย">⟲</button>
-  <button data-a="rr" title="หมุนขวา">⟳</button>
-  <button data-a="reset" title="รีเซ็ตมุมมอง">⌂</button>
-</div>
-<div class="ui compass" title="เข็มทิศ"><div id="cmp"><b class="cn">N</b><b class="ce">E</b><b class="cs">S</b><b class="cw">W</b><i></i></div></div>
-<div class="ui hint">ลากเพื่อหมุน · เลื่อนล้อเมาส์เพื่อซูม · คลิกอาคารเพื่อดูข้อมูล</div>
-
-<aside id="panel" class="ui">
-</aside>
-<nav class="ui dock">
-  <button id="dk-all" title="ซ่อน/แสดงเมนูทั้งหมด (H)">☰</button>
-  <button data-t="ctrl" class="on">ปุ่มควบคุม</button>
-  <button data-t="panel">แผงข้อมูล</button>
-  <button data-t="lbl" title="ซ่อน/แสดงชื่ออาคาร (L)">ชื่ออาคาร</button>
-  <button id="dk-lite" title="โหมดประหยัดแรง: ลดรายละเอียดให้ลื่นขึ้น">⚡ ประหยัดแรง</button>
-</nav>
-
-<!-- ลำดับสำคัญ: data.js ต้องมาก่อน app.js (app.js ใช้ตัวแปร B, TEACH, DAYS) -->
-<script src="js/data.js"></script>
-<script src="js/app.js"></script>
+<!-- ลำดับสำคัญ: data -> models -> scene -> systems -> main -->
+<script src="js/data/coords.js"></script>
+<script src="js/data/teachers.js"></script>
+<script src="js/data/buildings.js"></script>
+<script src="js/data/decorations.js"></script>
+<script src="js/models/parking.js"></script>
+<script src="js/data/schedule.js"></script>
+<script src="js/models/gazebo.js"></script>
+<script src="js/models/dome-seats.js"></script>
+<script src="js/core/dom.js"></script>
+<script src="js/models/arch.js"></script>
+<script src="js/scene/terrain.js"></script>
+<script src="js/models/trees.js"></script>
+<script src="js/models/building.js"></script>
+<script src="js/models/flagpole.js"></script>
+<script src="js/models/dome.js"></script>
+<script src="js/models/flat.js"></script>
+<script src="js/models/roofs.js"></script>
+<script src="js/models/box.js"></script>
+<script src="js/scene/build.js"></script>
+<script src="js/systems/camera.js"></script>
+<script src="js/systems/panel.js"></script>
+<script src="js/systems/search.js"></script>
+<script src="js/systems/menu.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

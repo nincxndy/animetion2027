@@ -1,0 +1,123 @@
+/* ---------- UI ลอยทับฉาก ---------- */
+
+
+
+
+.title small {
+  display: block;
+  margin-bottom: 6px;
+  letter-spacing: 3px;
+  font-size: 11px;
+  opacity: 0.85;
+  font-weight: 600;
+}
+
+.logo-link {
+  position: relative;
+  z-index: 2;
+  float: left;
+  display: inline-block;
+  margin-right: 12px;
+  cursor: pointer;
+}
+
+#logo {
+  display: block;
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(255, 61, 129, 0.45));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.logo-link:hover #logo {
+  transform: scale(1.06);
+  filter: drop-shadow(0 8px 18px rgba(255, 77, 148, 0.65));
+}
+
+.title h1 {
+  font-style: italic;
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1.05;
+  text-transform: none;
+  background: linear-gradient(180deg, #fff 10%, #ffd1e3 45%, #ff7fb0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(91, 26, 122, 0.8));
+}
+
+.title h1 span {
+  display: block;
+}
+
+.search {
+  clear: both;
+  position: relative;
+  padding-top: 12px;
+}
+
+.search input {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 99px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  background: rgba(27, 16, 48, 0.82);
+  color: #fff;
+  font: inherit;
+  outline: 0;
+}
+
+.search input:focus {
+  border-color: var(--ora);
+}
+
+#res {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58px;
+  background: rgba(27, 16, 48, 0.94);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+#res button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 14px;
+  border-bottom: 1px solid #fff2;
+  font-size: 14px;
+}
+
+#res button:hover {
+  background: var(--pink);
+}
+
+#res small {
+  opacity: 0.7;
+  display: block;
+  font-size: 12px;
+}
+
+
+
+.ctrl button {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(27, 16, 48, 0.88);
+  border: 2px solid #fff6;
+  font-size: 20px;
+}
+
+.ctrl button:hover {
+  background: var(--pink);
+}
+
+.hint {
+  font-size: 12px;
+}
+

@@ -1,0 +1,30 @@
+/* ---------- หลังคาโรงรถ ---------- */
+.carport-item .floor .side {
+  opacity: 0.3; /* ผนังโปร่ง ให้เห็นเป็นหลังคาตั้งบนเสา */
+}
+
+.carport-item .floor .top {
+  opacity: 0.25; /* ลดความทึบของแผ่นปิดบนสุดของกล่องฐาน เพื่อโชว์หลังคาจริง */
+}
+
+.carport-roof {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: calc(var(--w) + 8px);
+  height: calc(var(--d) + 8px);
+  transform: translateZ(calc(var(--rh, var(--fh)) + 4px)) rotateX(8deg);
+  transform-origin: center top;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.14) 0 6px,
+      rgba(0, 0, 0, 0.14) 6px 12px
+    ),
+    linear-gradient(135deg, var(--roof, #475569), var(--roof, #1e293b));
+  border: 2px solid #94a3b8;
+  border-radius: 4px;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+

@@ -1,0 +1,40 @@
+/* =====================================================================
+   style.css — สไตล์ทั้งหมดของแผนที่ 3D โรงเรียนป่าแดดวิทยาคม
+   แนวคิดหลัก: ใช้ CSS 3D Transform (ไม่ใช้ WebGL/Three.js)
+- #stage  = "กล้อง" (กำหนด perspective)
+- #world  = "โลก 3D" ที่ถูกหมุน/ซูมด้วยตัวแปร --rx --rz --zoom
+- อาคารแต่ละหลัง = กล่อง 5 ด้าน (หลังคา + ผนัง 4 ด้าน) ซ้อนเป็นชั้นๆ
+   ===================================================================== */
+
+:root {
+  --rx: 58deg;
+  --rz: -90deg;
+  --zoom: 0.72;
+  --pink: #ff3d81;
+  --ora: #ffb04a;
+  --ink: #1b1030;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Kanit', 'Sarabun', system-ui, sans-serif;
+  background: var(--ink);
+  color: #fff;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  color: inherit;
+  background: none;
+}
+

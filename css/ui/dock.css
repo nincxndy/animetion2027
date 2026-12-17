@@ -1,0 +1,74 @@
+/* ---------- Dock: แถบปุ่มซ่อน/แสดงเมนู ---------- */
+.dock {
+  padding: 5px;
+  border-radius: 99px;
+  background: rgba(27, 16, 48, 0.9);
+  border: 2px solid #fff4;
+}
+
+.dock button {
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 13px;
+  opacity: 0.6;
+  background: #fff1;
+}
+
+.dock button.on {
+  opacity: 1;
+  background: linear-gradient(135deg, var(--pink), var(--ora));
+  color: #1b1030;
+  font-weight: 600;
+}
+
+.dock #dk-all {
+  opacity: 1;
+  background: #fff2;
+  color: #fff;
+  font-size: 16px;
+  padding: 4px 12px;
+}
+
+.title,
+.ctrl,
+.hint,
+#panel {
+  transition:
+    transform 0.35s,
+    opacity 0.35s;
+}
+
+
+
+
+/* ซ่อนป้ายชื่ออาคารทั้งหมด (ปุ่ม "ชื่ออาคาร" ใน dock หรือกด L) */
+body.hide-lbl .lbl {
+  display: none;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+body.hide-all .dock button:not(#dk-all) {
+  display: none;
+}
+
+
+
+@media (max-width: 760px) {
+  
+
+  .dock button:not(#dk-all) {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+}
+

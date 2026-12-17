@@ -1,0 +1,171 @@
+/* ---------- อาคาร (building) ---------- */
+.bld {
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--d);
+  transform-style: preserve-3d;
+  cursor: pointer;
+  --gap: 0px;
+}
+
+.bld.sel {
+  --gap: 30px;
+}
+
+.shadow {
+  position: absolute;
+  inset: -6px -10px -10px -6px;
+  background: rgba(0, 0, 0, 0.26);
+  transform: translateZ(1.2px);
+  border-radius: 8px;
+}
+
+.floor {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--i) * (var(--fh) + var(--gap))));
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  backface-visibility: hidden;
+  background-color: var(--c);
+}
+
+.top {
+  width: var(--w);
+  height: var(--d);
+  transform: translateZ(var(--fh));
+  background-image: linear-gradient(rgba(255, 255, 255, 0.2),
+      rgba(0, 0, 0, 0.2));
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.18);
+}
+
+.side {
+  --g: conic-gradient(from 90deg at 3px 3px,
+      transparent 90deg,
+      rgba(0, 0, 0, 0.3) 0);
+}
+
+.s,
+.n {
+  width: var(--w);
+  height: var(--fh);
+}
+
+.e,
+.wst {
+  width: var(--fh);
+  height: var(--d);
+}
+
+.s {
+  top: calc(var(--d) - var(--fh));
+  transform-origin: bottom;
+  transform: rotateX(-90deg);
+  --sh: rgba(0, 0, 0, 0.2);
+}
+
+.n {
+  top: 0;
+  transform-origin: top;
+  transform: rotateX(90deg);
+  --sh: rgba(0, 0, 0, 0.2);
+}
+
+.e {
+  left: calc(var(--w) - var(--fh));
+  transform-origin: right;
+  transform: rotateY(90deg);
+  --sh: rgba(0, 0, 0, 0.38);
+}
+
+.wst {
+  transform-origin: left;
+  transform: rotateY(-90deg);
+  --sh: rgba(0, 0, 0, 0.38);
+}
+
+.side {
+  background-image: linear-gradient(var(--sh), var(--sh)), var(--g);
+  background-size:
+    auto,
+    22px 22px;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.bld:not(.deco):hover .face {
+  filter: brightness(1.18);
+}
+
+.floor.act .face {
+  filter: brightness(1.32) saturate(1.3);
+}
+
+.floor.act .top {
+  background-image: linear-gradient(rgba(255, 214, 90, 0.55),
+      rgba(255, 214, 90, 0.55));
+  box-shadow: inset 0 0 0 4px #ffd35a;
+}
+
+#world.focus .bld:not(.sel) .face {
+  opacity: 0.35;
+}
+
+.lbl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate3d(calc(var(--w) / 2),
+      calc(var(--d) / 2),
+      calc(var(--n) * var(--fh) + var(--gap) * (var(--n) - 1) + 18px)) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)) translateZ(170px);
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lbl b {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  padding: 3px 12px;
+  border-radius: 99px;
+  border: 3px solid var(--pink);
+  box-shadow: 0 6px 0 -1px #0004;
+}
+
+.lbl b::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: var(--pink);
+}
+
+.lbl small {
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+  color: #6a5a85;
+  text-align: center;
+  line-height: 1;
+}
+
+#world.focus .bld:not(.sel) .lbl {
+  opacity: 0.4;
+}
+
