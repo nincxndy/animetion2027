@@ -48,7 +48,7 @@ function archBuild(x, y, w, d) {
 }
 let h = '<div class="ground"></div>';
 /* ผังตามรูปที่แนบ (พิกัดแปลงด้วย P ใน data.js)
-   ส้ม = ถนน/ทางเดิน (o)   ฟ้า = ทางเดินมีหลังคา (w) */
+   ส้ม = ถนน/ทางเดิน (o)   ฟ้า = ทางเดินมีหลังคา (w)   น้ำตาล = ถนนดิน (d) */
 const R = (x, y, w, d, k) => {
   const p = P(x, y, w, d);
   return [p.x, p.y, p.w, p.d, k];
@@ -60,9 +60,9 @@ const ROADS = [
   R(388, 712, 370, 34, 'o'),
   R(150, 822, 400, 14, 'o'),
   R(140, 720, 20, 200, 'o'),
-  R(505, 740, 20, 260, 'o'),
-  R(712, 750, 24, 240, 'o'),
-  R(505, 990, 230, 40, 'o'),
+  R(505, 795, 20, 200, 'd'),
+  R(712, 750, 24, 240, 'd'),
+  R(505, 990, 230, 40, 'd'),
   R(52, 617, 100, 18, 'o'),
   R(375, 300, 25, 330, 'w'),
   R(95, 610, 275, 28, 'w'),
@@ -95,24 +95,47 @@ const blocked = (x, y) =>
   inR(x, y, POND, 15);
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const tree = (x, y) =>
-  (h += `<div class="tree" style="left:${x}px;top:${y}px"><i></i></div>`);
-for (let i = 0, n = 0; i < 600 && n < 45; i++) {
-  const x = HILL[0] + rnd() * HILL[2],
-    y = HILL[1] + rnd() * HILL[3],
-    ex = (x - HILL[0] - HILL[2] / 2) / (HILL[2] / 2),
-    ey = (y - HILL[1] - HILL[3] / 2) / (HILL[3] / 2);
-  if (ex * ex + ey * ey > 0.85 || blocked(x, y)) continue;
-  tree(x | 0, y | 0);
-  n++;
+/* ---------- ฟังก์ชันวางต้นไม้ (เรียกใช้เพิ่มได้ ต้องอยู่ก่อนบรรทัดสร้างอาคารด้านล่าง) ----------
+   addTree(x, y)                  วาง 1 ต้น ณ พิกัด (ไม่เช็คการชน)
+   scatterTrees(พื้นที่, จำนวน, ตัวเลือก)
+       พื้นที่ = [x, y, กว้าง, ลึก]   สุ่มแบบคงที่ ข้ามอาคาร/ถนน/สนาม/บ่อน้ำอัตโนมัติ
+       ตัวเลือก: { ellipse: true  = สุ่มในวงรีของพื้นที่ (ขอบไม่เป็นเหลี่ยม),
+                   edge: 0.85     = ขนาดวงรี (0-1) ใช้คู่กับ ellipse,
+                   skip: [[x,y,w,d],…] = พื้นที่ที่ไม่ให้ขึ้น,
+                   tries: 600     = จำนวนครั้งที่ลองสุ่มสูงสุด }
+   treeLine(x1, y1, x2, y2, ระยะห่าง)  วางเรียงเป็นแถว เช่น ริมถนน/ริมรั้ว (ข้ามจุดที่ชน)
+   ตัวอย่าง:
+     scatterTrees([70, 20, 1020, 850], 25, { skip: [HILL] });   // กระจายทั่วโรงเรียนยกเว้นดอย
+     treeLine(100, 40, 600, 40, 40);                              // แถวต้นไม้ตามแนวนอน */
+const addTree = (x, y) =>
+  (h += `<div class="tree" style="left:${x | 0}px;top:${y | 0}px"><i></i></div>`);
+function scatterTrees(area, count, { ellipse = false, edge = 0.85, skip = [], tries = 600 } = {}) {
+  const [ax, ay, aw, ad] = area;
+  for (let i = 0, n = 0; i < tries && n < count; i++) {
+    const x = ax + rnd() * aw,
+      y = ay + rnd() * ad;
+    if (ellipse) {
+      const ex = (x - ax - aw / 2) / (aw / 2),
+        ey = (y - ay - ad / 2) / (ad / 2);
+      if (ex * ex + ey * ey > edge) continue;
+    }
+    if (blocked(x, y) || skip.some((r) => inR(x, y, r, 0))) continue;
+    addTree(x, y);
+    n++;
+  }
 }
-for (let i = 0, n = 0; i < 400 && n < 25; i++) {
-  const x = 70 + rnd() * 1020,
-    y = 20 + rnd() * 850;
-  if (blocked(x, y) || inR(x, y, HILL, 0)) continue;
-  tree(x | 0, y | 0);
-  n++;
+function treeLine(x1, y1, x2, y2, gap = 40) {
+  const len = Math.hypot(x2 - x1, y2 - y1),
+    k = Math.max(1, Math.round(len / gap));
+  for (let i = 0; i <= k; i++) {
+    const x = x1 + ((x2 - x1) * i) / k,
+      y = y1 + ((y2 - y1) * i) / k;
+    if (!blocked(x, y)) addTree(x, y);
+  }
 }
+
+// ต้นไม้บนดอย (เนินป่ากลางโรงเรียน) เท่านั้น
+scatterTrees(HILL, 60, { ellipse: true });
 // อาคารหลัก (คลิกได้): 1 .floor ต่อ 1 ชั้น ชั้นละ 5 หน้า
 const faces =
   '<div class="face top"></div><div class="face side s"></div><div class="face side n"></div><div class="face side e"></div><div class="face side wst"></div>';
